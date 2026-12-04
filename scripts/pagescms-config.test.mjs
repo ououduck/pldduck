@@ -225,4 +225,12 @@ describe('PagesCMS 字段声明：type 与键名必须是 Pages CMS 认识的写
     expect(domains?.type).toBe('string');
     expect(domains?.list).toBe(true);
   });
+
+  it('说说集合按 PagesCMS 3.x 的 view.sort 与 view.default 配置排序', () => {
+    const collection = pagesConfig.content.find((item) => item.name === 'shuoshuo');
+    expect(collection?.view?.primary).toBe('date');
+    expect(collection?.view?.sort).toEqual(['date']);
+    expect(collection?.view?.default).toEqual({ sort: 'date', order: 'desc' });
+    expect(collection?.view).not.toHaveProperty('order');
+  });
 });

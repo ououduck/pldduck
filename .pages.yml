@@ -49,8 +49,11 @@ content:
     filename: "{fields.id}.md"
     view:
       primary: date
-      sort: date
-      order: desc
+      sort:
+        - date
+      default:
+        sort: date
+        order: desc
     fields:
       - name: id
         label: 标识（英文字母/数字/下划线/短横线，作为文件名与 /shuoshuo/ 路径）

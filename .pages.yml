@@ -4,6 +4,8 @@ content:
     type: collection
     path: posts
     filename: "{primary}.md"
+    view:
+      primary: id
     fields:
       - name: id
         type: string
@@ -37,6 +39,8 @@ content:
     type: collection
     path: shuoshuo
     filename: "{primary}.md"
+    view:
+      primary: id
     fields:
       - name: id
         type: string
@@ -47,3 +51,7 @@ content:
         list: true
       - name: body
         type: rich-text
+  - name: friends
+    label: Friends
+    type: collection
+    path: friends

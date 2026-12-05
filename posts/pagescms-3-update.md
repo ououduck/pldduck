@@ -1,7 +1,9 @@
 ---
 id: pagescms-3-update
 title: Pages CMS 3.0 更新了什么？从本地草稿到多语言编辑
-excerpt: Pages CMS 3.0 是一次全面重写，带来草稿恢复、字段级冲突处理、多语言编辑和更完整的媒体管理。本文按实际使用场景梳理主要变化，并说明普通托管用户与自托管用户升级时分别需要注意什么。
+excerpt: >-
+  Pages CMS 3.0
+  是一次全面重写，带来草稿恢复、字段级冲突处理、多语言编辑和更完整的媒体管理。本文按实际使用场景梳理主要变化，并说明普通托管用户与自托管用户升级时分别需要注意什么。
 date: 2026-12-04
 updatedAt: 2026-12-04
 tags:
@@ -13,9 +15,8 @@ coverImage: https://placehold.co/1200x630/111827/ffffff.png?text=Pages+CMS+3.0
 author: 跑路的duck
 featured: false
 series: false
-draft: false
+draft: true
 ---
-
 <!-- 封面图预设：当前用 16:9 通用占位图，后续制作 Pages CMS 3.0 主题封面后替换 coverImage。 -->
 
 如果你用 Markdown 文件写博客，却又希望编辑文章像使用后台一样方便，Pages CMS 一直是个轻量的选择。**Pages CMS 3.0 是一次大版本重写**：仓库仍是内容的家，但编辑、协作、媒体管理和自托管能力都有了明显变化。

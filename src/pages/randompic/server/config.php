@@ -7,34 +7,52 @@ return [
     'target_origin' => 'https://randompic-eo.pldduck.com',
     'routes' => [
         // Separate, explicit endpoints for desktop and mobile clients.
-        'ecy' => [
-            'directory' => 'ecy-h',
-            'min' => 1,
-            'max' => 100,
-            'extension' => 'webp',
-        ],
         'ecy-h' => [
             'directory' => 'ecy-h',
             'min' => 1,
-            'max' => 100,
+            'max' => 901,
             'extension' => 'webp',
         ],
         'ecy-v' => [
             'directory' => 'ecy-v',
             'min' => 1,
-            'max' => 100,
+            'max' => 3306,
             'extension' => 'webp',
         ],
         'fj' => [
             'directory' => 'fj',
             'min' => 1,
-            'max' => 100,
+            'max' => 1243,
             'extension' => 'jpg',
         ],
         'ys' => [
             'directory' => 'ys',
             'min' => 1,
-            'max' => 100,
+            'max' => 592,
+            'extension' => 'webp',
+        ],
+        'yscos' => [
+            'directory' => 'yscos',
+            'min' => 1,
+            'max' => 169,
+            'extension' => 'webp',
+        ],
+        'jk' => [
+            'directory' => 'jk',
+            'min' => 1,
+            'max' => 382,
+            'extension' => 'webp',
+        ],
+        'hs' => [
+            'directory' => 'hs',
+            'min' => 1,
+            'max' => 572,
+            'extension' => 'webp',
+        ],
+        'bs' => [
+            'directory' => 'bs',
+            'min' => 1,
+            'max' => 968,
             'extension' => 'webp',
         ],
     ],

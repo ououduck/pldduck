@@ -32,7 +32,12 @@ describe('RandomPic', () => {
   it('maps the desktop and mobile entries to their fixed endpoints', () => {
     renderPage();
     const testButtons = screen.getAllByRole('button', { name: '测试' });
-    expect(testButtons[0]).toHaveAttribute('data-api', 'https://randompic.pldduck.com/ecy');
+    const desktopEndpoint = 'https://randompic.pldduck.com/ecy-h';
+    expect(testButtons[0]).toHaveAttribute('data-api', desktopEndpoint);
+    expect(screen.getByRole('link', { name: /https:\/\/randompic\.pldduck\.com\/ecy-h/ })).toHaveAttribute(
+      'href',
+      desktopEndpoint,
+    );
     expect(testButtons[1]).toHaveAttribute('data-api', 'https://randompic.pldduck.com/ecy-v');
   });
 

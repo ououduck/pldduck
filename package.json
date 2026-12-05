@@ -21,6 +21,7 @@
     "build": "node scripts/build.mjs",
     "build:verbose": "node scripts/build.mjs --verbose",
     "preview": "vite preview",
+    "deploy:search-nudge": "cd src/pages/search-nudge/worker && npm run deploy",
     "test": "npm run gen:data && vitest run",
     "test:watch": "vitest",
     "test:coverage": "npm run gen:data && vitest run --coverage",

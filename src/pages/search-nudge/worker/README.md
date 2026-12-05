@@ -5,6 +5,8 @@
 ## 部署步骤
 
 1. 通过 Cloudflare Dashboard 或 Workers Builds 将本目录部署为独立 Worker。
+   - 若 Cloudflare 的 Deploy command 在仓库根目录执行，设置为 `npm run deploy:search-nudge`。这个根目录脚本会先切换到本目录再调用 Wrangler；不要在仓库根目录直接执行 `npx wrangler deploy`，否则会读到主站 `wrangler.jsonc` 并要求 `dist/` 静态资源目录。
+   - 也可以将 Deploy command 的工作目录直接设为本目录，再执行 `npm run deploy`。
 2. 为 Worker 启用 `workers.dev` 子域或绑定自定义域名。
 3. 在 PagesCMS「站点配置 → 我帮你搜链接配置」设置：
    - **Worker 域名**：当前默认配置为 `https://go.pldduck.com`；需先把此域名配置为 Worker 的自定义域名，或在 PagesCMS 中换成 Worker 的实际 `workers.dev` 地址。

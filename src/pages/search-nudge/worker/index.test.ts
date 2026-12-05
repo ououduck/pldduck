@@ -11,8 +11,12 @@ describe('stateless search nudge Worker', () => {
     );
     const html = await response.text();
     expect(response.status).toBe(200);
-    expect(html).toContain('让我帮你用 百度 搜索');
+    expect(html).toContain('让我帮你使用百度搜索');
+    expect(html).not.toContain('搜索引导动画结束后，点击按钮才会前往结果。');
+    expect(html).toContain('src="https://img.pldduck.com/20261205175056289.png"');
     expect(html).toContain('href="https://www.baidu.com/s?wd=%E4%BD%A0%E5%A5%BD"');
+    expect(html).toContain('url("https://randompic.pldduck.com/ecy-h")');
+    expect(html).toContain('rgba(0,0,0,.78)');
     expect(html).toContain('animationend');
     expect(html).not.toContain('location.replace');
     expect(html).not.toContain('setTimeout(');
@@ -25,10 +29,11 @@ describe('stateless search nudge Worker', () => {
     );
     const html = await response.text();
     expect(response.status).toBe(200);
-    expect(html).toContain('让我帮你用 Yahoo 搜索');
-    expect(html).toContain('style="color:#6001d2" aria-hidden="true">y!</span>');
+    expect(html).toContain('让我帮你使用Yahoo搜索');
+    expect(html).toContain('src="https://img.pldduck.com/20261205175229404.png"');
     expect(html).toContain('href="https://search.yahoo.com/search?p=hello"');
-    expect(html).toContain('background:#0a0a0a');
+    expect(html).toContain('url("https://randompic.pldduck.com/ecy-h")');
+    expect(html).toContain('rgba(0,0,0,.78)');
     expect(html).toContain('background:#fafafa');
   });
 
@@ -38,7 +43,7 @@ describe('stateless search nudge Worker', () => {
       makeEnv('/help/me') as never,
     );
     expect(response.status).toBe(200);
-    expect(await response.text()).toContain('让我帮你用 Bing 搜索');
+    expect(await response.text()).toContain('让我帮你使用Bing搜索');
 
     const missing = await worker.fetch(
       new Request('https://worker.example/help/me?q=eggs'),

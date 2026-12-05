@@ -12,7 +12,7 @@
   "statusPageUrl": "https://status.pldduck.com",
   "searchNudgeTool": {
     "shortLinkOrigin": "https://wbns.pldduck.com",
-    "shortLinkPrefix": "/go"
+    "shortLinkPrefix": "/"
   },
   "social": {
     "github": "https://github.com/ououduck/",

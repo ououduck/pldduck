@@ -84,8 +84,8 @@ header('Content-Type: text/html; charset=utf-8');
     *{box-sizing:border-box}
     body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:linear-gradient(rgba(0,0,0,.78),rgba(0,0,0,.78)),url("https://randompic.pldduck.com/ecy-h") center/cover fixed;color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
     main{width:min(100%,560px);text-align:center}
-    .mark{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 24px;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:var(--surface);animation:enter .45s cubic-bezier(.23,1,.32,1) both}
-    .engine-logo{width:100%;height:100%;padding:4px;object-fit:contain}
+    .mark{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 24px;overflow:hidden;animation:enter .45s cubic-bezier(.23,1,.32,1) both}
+    .engine-logo{width:100%;height:100%;object-fit:contain}
     .provider-logo{width:32px;height:28px;flex:none;object-fit:contain}
     .button-logo{width:20px;height:20px;object-fit:contain}
     h1{font-size:clamp(24px,6vw,34px);letter-spacing:-.04em;line-height:1.15;margin:0 0 10px}
@@ -107,7 +107,7 @@ header('Content-Type: text/html; charset=utf-8');
     .foot{font-size:12px;margin-top:18px}
     @keyframes type{to{clip-path:inset(0 0 0 0)}}
     @keyframes softType{from{clip-path:inset(0 100% 0 0);filter:blur(2px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}
-    @keyframes slideType{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes slideType{from{clip-path:inset(0 100% 0 0);opacity:0;transform:translateY(8px)}to{clip-path:inset(0 0 0 0);opacity:1;transform:translateY(0)}}
     @keyframes scaleType{from{clip-path:inset(0 100% 0 0);transform:scale(.97)}to{clip-path:inset(0 0 0 0);transform:scale(1)}}
     @keyframes enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
     @keyframes blink{to{visibility:hidden}}

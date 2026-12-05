@@ -10,7 +10,7 @@ type Status = { kind: 'error' | 'success'; message: string } | null;
 
 const toolConfig = siteConfig.searchNudgeTool ?? {
   shortLinkOrigin: siteConfig.url,
-  shortLinkPrefix: '/go',
+  shortLinkPrefix: '/',
 };
 
 export const SearchNudge: React.FC = () => {

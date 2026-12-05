@@ -161,6 +161,20 @@ export const ROUTES = [
     cssEntry: 'src/pages/SearchNudge.tsx',
   },
   {
+    path: '/randompic',
+    segment: 'randompic',
+    preload: true,
+    sw: true,
+    ssg: 'static',
+    seo: {
+      title: 'RandomPIC API',
+      description: '完全免费的随机图API，提供随机二次元图、手机端图片、风景图和原神图接口。',
+      schemaType: 'WebApplication',
+    },
+    sitemap: { changefreq: 'monthly', priority: '0.4' },
+    cssEntry: 'src/pages/RandomPic.tsx',
+  },
+  {
     path: '/search',
     segment: 'search',
     preload: true,

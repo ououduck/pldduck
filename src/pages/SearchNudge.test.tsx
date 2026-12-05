@@ -61,7 +61,7 @@ describe('SearchNudge', () => {
     await waitFor(() => expect(screen.getByLabelText('生成的链接')).toBeInTheDocument());
     const generatedUrl = new URL((screen.getByLabelText('生成的链接') as HTMLInputElement).value);
     expect(generatedUrl.origin).toBe(siteConfig.searchNudgeTool?.shortLinkOrigin ?? siteConfig.url);
-    expect(generatedUrl.pathname).toBe('/go');
+    expect(generatedUrl.pathname).toBe('/');
     expect(generatedUrl.searchParams.get('engine')).toBe('bing');
     expect(generatedUrl.searchParams.get('q')).toBe('怎样煮鸡蛋');
     expect(fetchSpy).not.toHaveBeenCalled();

@@ -1,25 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const toolDirectory = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'search-nudge');
 const readPhpEntry = () => readFileSync(path.join(toolDirectory, 'server', 'index.php'), 'utf8');
-const readHtaccess = () => readFileSync(path.join(toolDirectory, 'server', '.htaccess'), 'utf8');
 
 describe('standalone PHP search page', () => {
-  it('has a standalone PHP entry point in the restored server directory', () => {
+  it('serves parameter links from the PHP document root without rewrite files', () => {
     const source = readPhpEntry();
     expect(source).toContain("$_GET['engine']");
     expect(source).toContain("$_GET['q']");
     expect(source).toContain("$_SERVER['REQUEST_METHOD'] !== 'GET'");
     expect(source).toContain('http_response_code(400)');
-  });
-
-  it('routes the configured /go URL to the PHP entry and disables directory listing', () => {
-    const rewrite = readHtaccess();
-    expect(rewrite).toContain('Options -Indexes');
-    expect(rewrite).toContain('RewriteRule ^go/?$ index.php [L,QSA]');
+    expect(existsSync(path.join(toolDirectory, 'server', '.htaccess'))).toBe(false);
   });
 
   it('allows only fixed engine destinations and safely escapes submitted query', () => {
@@ -45,7 +39,9 @@ describe('standalone PHP search page', () => {
     }
     expect(source).toContain('https://randompic.pldduck.com/ecy-h');
     expect(source).toContain('rgba(0,0,0,.78)');
-    expect(source).toContain('让我帮你使用');
+    expect(source).toContain('body.baidu .query');
+    expect(source).toContain('@keyframes slideType{from{clip-path:inset(0 100% 0 0)');
+    expect(source).toContain('to{clip-path:inset(0 0 0 0);opacity:1;transform:translateY(0)}}');
     expect(source).not.toContain('搜索引导动画结束后，点击按钮才会前往结果。');
     expect(source).not.toContain('location.replace');
   });

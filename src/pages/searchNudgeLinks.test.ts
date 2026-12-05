@@ -2,9 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { buildSearchLink, normalizePathPrefix, validateSearchQuery } from './searchNudgeLinks';
 
 describe('search nudge parameter links', () => {
-  it('builds a stateless link with engine and query in the URL search parameters', () => {
+  it('uses the PHP host root path with engine and query parameters', () => {
+    expect(buildSearchLink('https://search.example.com', '/go', '你好', 'bing', 'php')).toBe(
+      'https://search.example.com/?engine=bing&q=%E4%BD%A0%E5%A5%BD',
+    );
+  });
+
+  it('uses the PHP host root even when a legacy prefix is configured', () => {
     expect(buildSearchLink('https://go.example.com/', '/help/me/', '你好 世界', 'bing')).toBe(
-      'https://go.example.com/help/me?engine=bing&q=%E4%BD%A0%E5%A5%BD+%E4%B8%96%E7%95%8C',
+      'https://go.example.com/?engine=bing&q=%E4%BD%A0%E5%A5%BD+%E4%B8%96%E7%95%8C',
     );
   });
 

@@ -174,7 +174,7 @@ content:
             required: true
           - name: shortLinkPrefix
             label: PHP 路径前缀
-            description: PHP 主机上的入口路径，默认 /go；将 server/ 目录内容部署到 PHP 虚拟主机根目录，.htaccess 会把该路径重写至 index.php
+            description: PHP 域名根路径，通常填 /；将 server/index.php 部署为该虚拟主机文档根目录的 index.php，不需要 .htaccess
             type: string
             required: true
       - name: social

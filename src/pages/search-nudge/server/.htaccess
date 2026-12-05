@@ -1,4 +1,0 @@
-Options -Indexes
-DirectoryIndex index.php
-RewriteEngine On
-RewriteRule ^go/?$ index.php [L,QSA]

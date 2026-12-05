@@ -9,6 +9,7 @@ import {
   BookOpen,
   House,
   Image as ImageIcon,
+  Images,
   MessageCircle,
   SearchCheck,
   Stamp,
@@ -72,6 +73,7 @@ export const navGroups: NavGroup[] = [
       { key: 'cover', path: '/cover', label: '封面生成器', hint: '制作文章封面', icon: ImageIcon },
       { key: 'watermark', path: '/watermark', label: '水印工具', hint: '给图片加文字水印', icon: Stamp },
       { key: 'search-nudge', path: '/search-nudge', label: '我帮你搜', hint: '把问题变成搜索链接', icon: SearchCheck },
+      { key: 'randompic', path: '/randompic', label: '随机图', hint: '免费随机图片 API', icon: Images },
     ],
   },
 ];

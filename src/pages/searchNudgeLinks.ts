@@ -26,7 +26,7 @@ export const buildSearchLink = (
   }
 
   const url = new URL(origin);
-  url.pathname = normalizePathPrefix(prefix) || '/';
+  url.pathname = route === 'php' ? '/' : normalizePathPrefix(prefix) || '/';
   url.searchParams.set('engine', engine);
   url.searchParams.set('q', query.trim());
   return url.toString();

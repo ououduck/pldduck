@@ -147,6 +147,20 @@ export const ROUTES = [
     cssEntry: 'src/pages/Watermark.tsx',
   },
   {
+    path: '/search-nudge',
+    segment: 'search-nudge',
+    preload: true,
+    sw: true,
+    ssg: 'static',
+    seo: {
+      title: '我帮你搜',
+      description: '当有人问你 @#%**￥%￥ 的问题时，请用我生成链接发给Ta。',
+      schemaType: 'WebApplication',
+    },
+    sitemap: { changefreq: 'monthly', priority: '0.4' },
+    cssEntry: 'src/pages/SearchNudge.tsx',
+  },
+  {
     path: '/search',
     segment: 'search',
     preload: true,

@@ -38,7 +38,7 @@
 4. **竞态防护**：异步操作（加载、导出、复制、搜索）必须处理竞态（generation/requestId/cancelled/mountedRef 等既有模式），卸载后不 setState。
 5. **资源清理**：事件监听器、定时器、IntersectionObserver/ResizeObserver、订阅必须成对清理。
 6. **无障碍**：交互元素有可访问名称；弹层有焦点管理；动态内容有 aria-live 或等效播报；不嵌套 `<main>`。
-7. **日志安全**：日志不得输出密钥（飞书机器人 Webhook token、Akismet key 等）；对用户可控文本做净化，防 Actions 命令注入；输出用户可控 URL 前必须脱敏（`sanitizeUrlForLogs`，URL 可能含 userinfo 凭据）。
+7. **日志安全**：日志不得输出 secrets（Akismet key 等）；对用户可控文本做净化，防 Actions 命令注入；输出用户可控 URL 前必须脱敏（`sanitizeUrlForLogs`，URL 可能含 userinfo 凭据）。
 8. **安全**：对用户可控 URL 发起请求前必须做 SSRF 防护（复用 `scripts/lib/http.mjs` 的 `isSafePublicHttpUrl`）；**重定向必须手动逐跳跟随并重新校验**（`redirect: 'manual'`，公开站点可 302 到内网/回环地址形成跳转绕过），重定向超限判失败（防环）。
 9. **性能**：渲染期避免重复计算（useMemo/缓存）；事件高频路径（pointermove/scroll）用 rAF 节流；大列表用稳定 key。
 10. **测试**：修复 bug 必须补回归测试；新增逻辑补充单测；测试断言必须有真实行为验证（不得恒真）。
@@ -70,8 +70,7 @@
     - **申请检测**：表单合法 + 站点/头像可达 + 反链命中 → 机器人自动写 `friends/<slug>.json`、触发部署并关闭 Issue；任一环节没通过只出证据、Issue 保持开启，等站长人工处理。
     - **人工放行**：唯一标签 `friend-approved`（审核通过）；打上后 `publishRecord` 写入，评论固定「人工审核已通过，已添加至友链页」并自动关闭。**没有**「拒绝」标签/固定拒绝文案，不收就直接手动关闭 Issue。
     - **黑名单**：`config/friend-blacklist.json`（Pages CMS「友链黑名单」）命中的站点/反链页/头像直接拦截并关闭；人工打 `friend-approved` 也绕不过，要收录必须先移除域名。
-    - **巡检**：`friend-availability-audit.yml` 维护 `unavailable`；`friend-backlink-audit.yml` **只读**检查反链（不写仓库、不改 Issue、不触发部署），异常汇总推飞书。
-    - **飞书通知一律纯文字**：标题与正文不得包含 Emoji（2026-11 用户明确要求）。
+    - **巡检**：`friend-availability-audit.yml` 维护 `unavailable`；`friend-backlink-audit.yml` **只读**检查反链（不写仓库、不改 Issue、不触发部署），异常结果写入 Actions 日志供站长查看，不自动修改或下架友链。
     - 检测/渲染/黑名单/巡检的纯函数各有单测，改口径必须同步 `ai-rules/friends.md` 与对应测试。
 
 ## 四、目录约定

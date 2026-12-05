@@ -3,20 +3,15 @@
  *
  * 博客内容会随外部站点改版/下线产生死链，且完全可以在构建期检测。
  * 本脚本：
- *   1. 扫描 posts/*.md 中全部 http/https 外链（Markdown 链接 + HTML <a href>，
- *      排除图片与站内锚点）；
- *   2. 逐个请求检查可达性（超时/重定向跟随/网络错误分类）；服务器已响应但限制自动化访问的
- *      状态会标记为「可达但受限」，不误报为死链；
- *   3. 汇总失效链接（按文章分组、带行号与状态/原因）；
- *   4. 推送到 飞书机器人 Webhook（复用 lib/feishu-webhook.mjs，FEISHU_WEBHOOK_URL 缺失优雅跳过）。
+ *   1. 扫描 posts/*.md 中的 http/https 外链（Markdown 链接 + HTML <a href>，排除图片与站内锚点）；
+ *   2. 逐个请求检查可达性，并区分网络错误与反爬限制；
+ *   3. 按文章汇总失效链接（行号、HTTP 状态/原因），输出到 Actions 日志或本地终端。
  *
  * 运行：node scripts/check-broken-links.mjs
  * 可选：
- *   --dry-run                只打印不上报（不发送 飞书机器人 Webhook）；
  *   --fail                   发现失效链接时非零退出（默认仅报告，exit 0）；
  *   --ignore-hosts=a.com,b   跳过指定域名（逗号分隔，忽略大小写），
- *                            用于已知反爬/机器人拦截的站点（如 Cloudflare
- *                            Dashboard 对非浏览器 GET 返回 403，属误报）。
+ *                            用于已知反爬站点（如 Cloudflare Dashboard 对非浏览器 GET 返回 403）。
  */
 
 import fs from 'node:fs';
@@ -24,7 +19,6 @@ import path from 'node:path';
 import matter from 'gray-matter';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { maskFencedCodeBlocks } from '../src/utils/headings-core.mjs';
-import { sendFeishuWebhookMessage } from './lib/feishu-webhook.mjs';
 import {
   fetchWithRetry,
   RetryableHttpError,
@@ -35,7 +29,12 @@ import {
   getSafeFetchAgent,
   sanitizeUrlForLogs,
 } from './lib/http.mjs';
-import { createActionLogger, formatError, installGlobalErrorHandlers } from './lib/gh-actions-logger.mjs';
+import {
+  createActionLogger,
+  formatError,
+  installGlobalErrorHandlers,
+  sanitizeLogValue,
+} from './lib/gh-actions-logger.mjs';
 
 const logger = createActionLogger('link-check');
 
@@ -62,7 +61,6 @@ const REQUEST_HEADERS = {
 };
 
 const args = process.argv.slice(2);
-const isDryRun = args.includes('--dry-run');
 const failOnBroken = args.includes('--fail');
 
 /**
@@ -249,13 +247,6 @@ export const isProxyArtifactDnsEnvironment = async () => {
   return addresses.length > 0 && addresses.every(({ address }) => isProxyArtifactAddress(address));
 };
 
-const escapeHtml = (value) =>
-  String(value ?? '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
-
 const main = async () => {
   if (await isProxyArtifactDnsEnvironment()) {
     if (isProxyArtifactDnsExplicitlyAllowed()) {
@@ -381,15 +372,14 @@ const main = async () => {
     byFile.set(record.file, list);
   }
 
-  const lines = [`<b>pldduck 发现 ${brokenLinks} 个失效外链</b>`, ''];
+  const lines = [`pldduck 发现 ${brokenLinks} 个失效外链`, ''];
   for (const [file, records] of byFile) {
-    lines.push(`<b>${escapeHtml(file)}</b>`);
+    lines.push(sanitizeLogValue(file));
     for (const record of records) {
       const detail = broken.find((b) => b.url === record.url);
-      const reason = detail?.status ? `HTTP ${detail.status}` : escapeHtml(detail?.error ?? '未知错误');
-      // 报告与日志同口径脱敏：含 userinfo（https://user:pass@host）的 URL 不把
-      // 凭据原文发进 飞书机器人 Webhook 聊天（链接可能经转发/截图二次扩散）。
-      lines.push(`  L${record.line} ${escapeHtml(sanitizeUrlForLogs(record.url))} — ${reason}`);
+      const reason = sanitizeLogValue(detail?.status ? `HTTP ${detail.status}` : (detail?.error ?? '未知错误'));
+      // 报告与日志同口径脱敏：URL 可能含 userinfo 或查询串凭据。
+      lines.push(`  L${record.line} ${sanitizeLogValue(sanitizeUrlForLogs(record.url))} — ${reason}`);
     }
     lines.push('');
   }
@@ -397,22 +387,7 @@ const main = async () => {
     `共检查 ${urlsToCheck.length} 个唯一外链${urlsToCheck.length < uniqueUrls.length ? `（另跳过 ${uniqueUrls.length - urlsToCheck.length} 个忽略域名）` : ''}。`,
   );
   const report = lines.join('\n');
-
-  if (!isDryRun) {
-    try {
-      const result = await sendFeishuWebhookMessage(report, {
-        event: 'link-check',
-        title: 'pldduck 文章外链检查',
-      });
-      if (result !== null) {
-        logger.info('Broken link report sent to 飞书机器人 Webhook', { messageId: result.message_id ?? 'unknown' });
-      }
-    } catch (error) {
-      logger.error('Failed to send 飞书机器人 Webhook report', formatError(error));
-    }
-  } else {
-    console.log(`\n[dry-run] 失效链接报告（未发送）：\n${report}\n`);
-  }
+  console.log(`\n----- 失效链接报告 -----\n${report}\n`);
 
   return failOnBroken ? 1 : 0;
 };

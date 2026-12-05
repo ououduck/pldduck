@@ -7,14 +7,13 @@
 #       · 全部通过（表单合法 + 站点/头像可达 + 反链命中）→ 自动写 friends/<slug>.json
 #         → 触发 deploy.yml → 评论「已收录」→ 自动关闭 Issue（2026-11 用户授权，
 #         happy path 不再需要人工打标签）
-#       · 任一环节没通过 → 只出证据 + 标签 + 飞书「待审核」，Issue 保持开启，等站长人工处理
+#       · 任一环节没通过 → 只出证据 + 标签，Issue 保持开启，等站长人工处理
 #   站长人工处理：打 `friend-approved`→ apply job 复用同一条写入路径并关闭 Issue；
 #   决定不收就直接手动关闭 Issue（不再有单独的「拒绝」标签与机器人拒绝评论）。
 #
 # 为什么自动收录也只走这一条写入路径（机制事实，别改回去）：
 #   - GITHUB_TOKEN 的 push **不会触发任何 workflow**，所以机器人写完文件后 CI 不会跑、
-#     部署不会跑、飞书 push 通知也不会跑 → 记录校验必须在写入之前完成，
-#     部署与通知必须由本脚本自己发起（GITHUB_TOKEN 自 2022-09-08 起可调 workflow_dispatch）。
+#     部署不会跑 → 记录校验必须在写入之前完成，部署必须由机器人自己发起
 #   - 自动收录的前提是对方站点真的挂了本站反链且站点可达；但检测只是静态证据，
 #     不等于内容可信 —— 站长仍可随时在 Pages CMS 下架（机器人永不删文件）。
 #
@@ -120,7 +119,6 @@ jobs:
       - name: Run backlink detection
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
           FRIEND_MODE: ${{ github.event.inputs.mode }}
           FRIEND_ISSUE: ${{ github.event.inputs.issue }}
         run: node scripts/friend-link-check.mjs
@@ -157,7 +155,6 @@ jobs:
       - name: Apply owner decision
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
           FRIEND_MODE: ${{ github.event.inputs.mode }}
           FRIEND_ISSUE: ${{ github.event.inputs.issue }}
         run: node scripts/friend-link-check.mjs

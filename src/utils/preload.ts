@@ -31,6 +31,7 @@ const pageLoaders: Record<string, ModuleLoader> = {
   '/shuoshuo': () => import('../pages/ShuoShuo').then((m) => ({ default: m.ShuoShuo })),
   '/cover': () => import('../pages/CoverGenerator').then((m) => ({ default: m.CoverGenerator })),
   '/watermark': () => import('../pages/Watermark').then((m) => ({ default: m.Watermark })),
+  '/search-nudge': () => import('../pages/SearchNudge').then((m) => ({ default: m.SearchNudge })),
   '/search': () => import('../pages/Search').then((m) => ({ default: m.Search })),
   '/privacy': () => import('../pages/Privacy').then((m) => ({ default: m.Privacy })),
 };

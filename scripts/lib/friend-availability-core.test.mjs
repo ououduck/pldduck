@@ -6,7 +6,7 @@ import {
   MAX_MARKS_PER_RUN,
   buildRunPlan,
   classifyAuditVerdict,
-  planToFeishuText,
+  planToReportText,
   planToRows,
 } from './friend-availability-core.mjs';
 import { classifyReachability } from './friend-backlink.mjs';
@@ -233,8 +233,8 @@ describe('报告输出', () => {
     });
   });
 
-  it('飞书正文含表头计数与逐条改动，且 URL 凭据被脱敏', () => {
-    const text = planToFeishuText(plan);
+  it('失联巡检报告含表头计数与逐条改动，且 URL 凭据被脱敏', () => {
+    const text = planToReportText(plan);
     expect(text).toContain('检查 6');
     expect(text).toContain('标记 2');
     expect(text).toContain('dead-blog');
@@ -245,14 +245,14 @@ describe('报告输出', () => {
   });
 
   it('DRY RUN 与熔断各有明确措辞', () => {
-    expect(planToFeishuText(plan, { dryRun: true })).toContain('DRY RUN');
+    expect(planToReportText(plan, { dryRun: true })).toContain('DRY RUN');
     const aborted = buildRunPlan([
       entry('a', { first: dead, second: dead }),
       entry('b', { first: dead, second: dead }),
       entry('c', { first: dead, second: dead }),
       entry('d', { first: dead, second: dead }),
     ]);
-    expect(planToFeishuText(aborted)).toContain('熔断');
+    expect(planToReportText(aborted)).toContain('熔断');
   });
 
   it('Actions 表格行覆盖全部条目', () => {

@@ -18,7 +18,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseEnvNumber } from './lib/env.mjs';
-import { sendFeishuWebhookMessage } from './lib/feishu-webhook.mjs';
 import {
   createActionLogger,
   formatError,
@@ -35,7 +34,7 @@ import {
   MIN_ABORT_SAMPLE,
   buildRunPlan,
   classifyAuditVerdict,
-  planToFeishuText,
+  planToReportText,
   planToRows,
 } from './lib/friend-availability-core.mjs';
 import { createRepoClient } from './lib/friend-repo-io.mjs';
@@ -295,7 +294,7 @@ const main = async () => {
     }
   }
 
-  const text = [planToFeishuText(plan, { dryRun: DRY_RUN })];
+  const text = [planToReportText(plan, { dryRun: DRY_RUN })];
   if (!DRY_RUN && plan.writes.length > 0) {
     text.push(
       applied.length === plan.writes.length
@@ -303,14 +302,7 @@ const main = async () => {
         : `计划写入 ${plan.writes.length} 个，实际提交 ${applied.length} 个（其余见 Actions 日志）`,
     );
   }
-  try {
-    await sendFeishuWebhookMessage(text.filter(Boolean).join('\n'), {
-      event: 'friend-availability',
-      title: 'pldduck 友链失联审核',
-    });
-  } catch (error) {
-    logger.error('飞书通知失败（不影响数据同步）', { error: formatError(error) });
-  }
+  if (PRINT) console.log(`\n----- 友链失联巡检报告 -----\n${text.filter(Boolean).join('\n')}\n`);
 
   logger.info('巡检结束', {
     checked: plan.summary.checked,

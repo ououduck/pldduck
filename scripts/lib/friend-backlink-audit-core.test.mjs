@@ -1,15 +1,14 @@
 // @vitest-environment node
 /**
- * 反链巡检的纯函数：分类口径与飞书汇总文案。
+ * 反链巡检的纯函数：分类口径与检查结果报告。
  *
- * 2026-11 用户要求：检测不到反链**只发飞书通知，不删除友链**；
- * 检测入口优先用记录里的友链页面地址（backlinkUrl），没填才回落站点首页。
+ * 巡检结果仅供站长参考，不自动删除友链；检测入口优先用记录里的友链页面地址（backlinkUrl），没填才回落站点首页。
  */
 import { describe, it, expect } from 'vitest';
 import {
   BACKLINK_AUDIT_STATUS,
   classifyAuditVerdict,
-  renderAuditFeishuText,
+  renderAuditReport,
   summariseAudit,
 } from './friend-backlink-audit-core.mjs';
 
@@ -37,7 +36,7 @@ describe('classifyAuditVerdict', () => {
   });
 });
 
-describe('summariseAudit / renderAuditFeishuText', () => {
+describe('summariseAudit / renderAuditReport', () => {
   const records = [
     { name: '正常站', host: 'ok.example', status: BACKLINK_AUDIT_STATUS.OK, checkedVia: 'backlink' },
     {
@@ -70,8 +69,8 @@ describe('summariseAudit / renderAuditFeishuText', () => {
     expect(summary.unconfigured.map((record) => record.host)).toEqual(['legacy.example']);
   });
 
-  it('飞书文案分组列出未检测到与无法判定，正常站不出现', () => {
-    const { text } = renderAuditFeishuText({ records, date: '2026-11-13' });
+  it('检查报告分组列出未检测到与无法判定，正常站不出现', () => {
+    const { text } = renderAuditReport({ records, date: '2026-11-13' });
     expect(text).toContain('检查 3 条：正常 1 / 未检测到 1 / 无法判定 1');
     expect(text).toContain('未检测到反链：');
     expect(text).toContain('漏挂站（missing.example）— 渲染，检测页面 https://missing.example/links');
@@ -80,13 +79,13 @@ describe('summariseAudit / renderAuditFeishuText', () => {
     expect(text).not.toContain('正常站');
   });
 
-  it('文案明确「只通知、不删除」，避免误以为友链已被下架', () => {
-    const { text } = renderAuditFeishuText({ records, date: '2026-11-13' });
-    expect(text).toContain('仅通知，不会自动删除或下架任何友链');
+  it('报告明确不自动删除或下架友链', () => {
+    const { text } = renderAuditReport({ records, date: '2026-11-13' });
+    expect(text).toContain('本巡检只提供检查结果，不会自动删除或下架友链');
   });
 
   it('未填友链页面地址的站点进报告，提示去 CMS 补填', () => {
-    const { text } = renderAuditFeishuText({
+    const { text } = renderAuditReport({
       records: [{ name: '老站', host: 'legacy.example', status: BACKLINK_AUDIT_STATUS.OK, checkedVia: 'home' }],
       date: '2026-11-13',
     });
@@ -95,7 +94,7 @@ describe('summariseAudit / renderAuditFeishuText', () => {
   });
 
   it('全部正常时文案只有汇总行，不出现三个分组标题', () => {
-    const { text } = renderAuditFeishuText({
+    const { text } = renderAuditReport({
       records: [
         {
           name: '正常站',

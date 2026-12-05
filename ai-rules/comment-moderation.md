@@ -13,8 +13,7 @@
 - `scripts/lib/keyword-filter-core.mjs`（匹配与豁免核心，共享）
 - `scripts/lib/comment-surface.mjs`（Discussion 分类名 → surface，唯一区域判定入口）
 - `scripts/lib/http.mjs`（fetchWithRetry/超时/错误分类）
-- `scripts/feishu-webhook.mjs`（新评论/新讨论通知，按 surface 标注区域）
-- `.github/workflows/{akismet-discussion-comment-check,comment-keyword-filter,comment-keyword-recheck,feishu-webhook}.yml`
+- `.github/workflows/{akismet-discussion-comment-check,comment-keyword-filter,comment-keyword-recheck}.yml`
 
 ## 修改规则（必须遵守）
 
@@ -26,7 +25,7 @@
 6. **GraphQL 载荷**：评论/讨论处理 mutation 的查询字段与结果解析保持一致；错误必须可诊断。
 7. **区域判定只有一处**：区域一律走 `resolveCommentSurface({ categoryName, articleCategoryName })`，禁止在脚本或 workflow 里另写分类名比较、编号白名单或按 `giscus[bot]` 排除文章评论。判定口径：分类名 trim 后等于 `comments.config.json` 的 `comments.category`（默认「文章评论」）即 `article`，其余（含缺失分类名、历史上的「说说」「留言板」）一律 `unknown`；分类名与编号冲突时**以分类名为准**。
 8. **配置读取容错**：`loadCommentSurfaceConfig()` 只返回 `{ articleCategoryName }`，文件缺失/损坏时返回 `null`（调用方按 `unknown` 兜底），不得因为展示层配置问题阻断反垃圾链路，也不得在该函数里重新引入 `shuoshuo` / `guestbook` 段。
-9. **unknown 区域一律跳过**：`akismet-comment-check.mjs`、`comment-keyword-filter.mjs`、`comment-keyword-recheck.mjs` 在解析出 surface 后都有 `if (surface !== COMMENT_SURFACES.ARTICLE)` 的提前返回/`continue`，日志固定为「跳过：不是文章评论区」；飞书通知只标注区域（`article` → 「文章评论」，其余 → 「讨论区」）。理由：站点已不渲染 non-article 讨论，继续对它们做 minimize/delete 属于越权处理。**不得**删掉这道闸门把审核扩回全仓库，也不得把 unknown 再拆出「说说/留言」等具体区域。
+9. **unknown 区域一律跳过**：`akismet-comment-check.mjs`、`comment-keyword-filter.mjs`、`comment-keyword-recheck.mjs` 在解析出 surface 后都有 `if (surface !== COMMENT_SURFACES.ARTICLE)` 的提前返回/`continue`，日志固定为「跳过：不是文章评论区」。理由：站点已不渲染 non-article 讨论，继续对它们做 minimize/delete 属于越权处理。**不得**删掉这道闸门把审核扩回全仓库，也不得把 unknown 再拆出「说说/留言」等具体区域。
 
 ## 常见陷阱
 

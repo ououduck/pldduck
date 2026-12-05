@@ -10,6 +10,11 @@
   "footerText": "©2026 PLDDUCK",
   "url": "https://www.pldduck.com",
   "statusPageUrl": "https://status.pldduck.com",
+  "searchNudgeTool": {
+    "shortLinkOrigin": "https://www.pldduck.com",
+    "shortLinkPrefix": "/go",
+    "createApiUrl": "https://www.pldduck.com/api/create"
+  },
   "social": {
     "github": "https://github.com/ououduck/",
     "email": "mailto:pldduck@outlook.com",

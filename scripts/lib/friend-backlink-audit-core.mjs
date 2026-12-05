@@ -1,12 +1,11 @@
 /**
- * friend-backlink-audit-core.mjs — 反链巡检的纯函数（分类 + 飞书汇总文案）。
+ * friend-backlink-audit-core.mjs — 反链巡检的纯函数（分类 + 检查报告）。
  *
  * 巡检只读：逐个检查 friends/ 里的站点是否仍挂着本站反链，把「未检测到」与
- * 「无法判定」的站点汇总推给站长，不写仓库、不改 Issue、不触发部署
- * （2026-11 用户明确要求：检测不到反链**只发飞书通知，不删除友链**）。
+ * 「无法判定」的站点整理成检查结果，不写仓库、不修改友链、不触发部署；不会自动删除或下架友链。
  *
  * 检测入口优先用记录里的 `backlinkUrl`（友链页面地址），为空才回落站点首页；
- * 「没有配置友链页面地址」的条目单独统计，提醒站长补填（见 ai-rules/friends.md 规则 17）。
+ * 「没有配置友链页面地址」的条目单独统计，方便站长补填（见 ai-rules/friends.md 规则 17）。
  */
 
 /** 巡检结论。 */
@@ -54,19 +53,19 @@ export const summariseAudit = (records = []) => {
 };
 
 /**
- * 生成飞书汇总文案（纯文字、无 Emoji，见 ai-rules/feishu-webhook.md 规则 6）。
+ * 生成反链巡检报告（纯文本，用于 Actions 日志与本地复核）。
  * @param {object} input
  * @param {Array<{ name: string, host: string, status: string, page?: string, checkedVia?: string, reason?: string, method?: string }>} input.records
  * @param {string} [input.date] 报告日期（默认由调用方传入，保证可测试）
  * @returns {{ text: string, summary: ReturnType<typeof summariseAudit> }}
  */
-export const renderAuditFeishuText = ({ records = [], date = '' }) => {
+export const renderAuditReport = ({ records = [], date = '' }) => {
   const summary = summariseAudit(records);
   const lines = [
     `【友链反链巡检】${date}`.trim(),
     `检查 ${summary.checked} 条：正常 ${summary.ok} / 未检测到 ${summary.missing.length} / 无法判定 ${summary.uncertain.length}`,
-    // 明确写出「只通知不删除」，避免收到通知时误以为友链已被下架。
-    '处理方式：仅通知，不会自动删除或下架任何友链（下架请在 Pages CMS 人工处理）。',
+    // 明确说明这是检查结果，不会自动删除或下架友链。
+    '处理方式：本巡检只提供检查结果，不会自动删除或下架友链；如需调整，请在 Pages CMS 人工处理。',
   ];
 
   if (summary.missing.length > 0) {

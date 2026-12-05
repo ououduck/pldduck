@@ -2,24 +2,21 @@
  * friend-backlink-audit.mjs — 友链反链巡检（**只读**，每周一次）。
  *
  * 逐个检查 friends/ 里的站点是否仍挂着指向本站的反链：
- *   优先抓记录里的「友链页面地址」（`backlinkUrl`，2026-11 新增，Pages CMS 可编辑），
- *   没填才回落站点首页 → 静态抓取 → 没命中且页面可达时用无头浏览器渲染兜底 →
- *   汇总「未检测到」「无法判定」「未填写友链页面地址」的站点推送到飞书。
+ *   优先抓记录里的「友链页面地址」（`backlinkUrl`，可在 Pages CMS 编辑），
+ *   未填写时回落站点首页 → 静态抓取 → 未命中且页面可访问时用浏览器渲染兜底 →
+ *   汇总「未检测到」「无法判定」「未填写友链页面地址」的检查结果。
  *
- * 不写仓库、不改 Issue、不触发部署；结论只用于提醒站长，**检测不到反链只发飞书通知，
- * 绝不自动删除/下架友链**（2026-11 用户明确要求；下架仍在 Pages CMS 人工处理，
- * 见 ai-rules/friends.md 规则 17）。
+ * 只读检查：不修改仓库数据、不触发部署；检查结果供站长复核，**不会自动删除或下架友链**。
  *
  * 本地调试：
- *   node scripts/friend-backlink-audit.mjs --dry-run --print
- *   node scripts/friend-backlink-audit.mjs --dry-run --print --limit 3
+ *   node scripts/friend-backlink-audit.mjs --print
+ *   node scripts/friend-backlink-audit.mjs --print --limit 3
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseEnvNumber } from './lib/env.mjs';
-import { sendFeishuWebhookMessage } from './lib/feishu-webhook.mjs';
 import {
   createActionLogger,
   formatError,
@@ -34,7 +31,7 @@ import { FRIENDS_DIR } from './lib/friend-form-core.mjs';
 import {
   BACKLINK_AUDIT_STATUS,
   classifyAuditVerdict,
-  renderAuditFeishuText,
+  renderAuditReport,
   summariseAudit,
 } from './lib/friend-backlink-audit-core.mjs';
 import { loadSiteConfig } from './site-config-loader.mjs';
@@ -54,8 +51,6 @@ const readArg = (name) => {
   return index >= 0 ? args[index + 1] : '';
 };
 
-/** DRY_RUN：不推飞书（本地调试/复核用），其余行为不变。 */
-const DRY_RUN = hasFlag('dry-run') || String(process.env.FRIEND_AUDIT_DRY_RUN || '').toLowerCase() === 'true';
 const PRINT = hasFlag('print');
 const LIMIT = parseEnvNumber(readArg('limit') || process.env.FRIEND_AUDIT_LIMIT, 0);
 
@@ -258,34 +253,9 @@ const main = async () => {
     unconfigured: summary.unconfigured.length,
   });
 
-  // 全部正常时不发飞书，避免每周一条「一切正常」的噪音；需要常报可设 FRIEND_AUDIT_ALWAYS_NOTIFY=1。
-  // 注意：unconfigured（还没填友链页面地址）单独会触发通知 —— 它不影响结论，
-  // 但确实是站长需要补的一步，否则下一轮还是只能查首页。
-  const alwaysNotify = String(process.env.FRIEND_AUDIT_ALWAYS_NOTIFY || '').toLowerCase() === 'true';
-  if (
-    summary.missing.length === 0 &&
-    summary.uncertain.length === 0 &&
-    summary.unconfigured.length === 0 &&
-    !alwaysNotify
-  ) {
-    logger.info('全部友链均检测到反链，本轮不推飞书');
-    return 0;
-  }
-
-  const { text } = renderAuditFeishuText({ records, date: today() });
-  if (DRY_RUN) {
-    logger.info('DRY_RUN：跳过飞书通知');
-    if (PRINT) console.log(`\n----- 飞书正文 -----\n${text}\n`);
-    return 0;
-  }
-
-  try {
-    await sendFeishuWebhookMessage(text, { event: 'friend-backlink-audit', title: 'pldduck 友链反链巡检' });
-    logger.info('飞书巡检报告已发送');
-  } catch (error) {
-    logger.error('飞书通知发送失败（巡检为只读，不影响仓库）', { error: formatError(error) });
-    return 1;
-  }
+  const { text } = renderAuditReport({ records, date: today() });
+  if (PRINT) console.log(`\n----- 友链反链巡检报告 -----\n${text}\n`);
+  logger.info('反链巡检完成；完整结果见上方汇总表');
   return 0;
 };
 

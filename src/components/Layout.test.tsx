@@ -89,6 +89,7 @@ describe('Layout', () => {
     expect(within(rail).getByRole('link', { name: /^文章/ })).toBeInTheDocument();
     expect(within(rail).getByRole('link', { name: /^说说/ })).toBeInTheDocument();
     expect(within(rail).getByRole('link', { name: /^友链/ })).toBeInTheDocument();
+    expect(within(rail).getByRole('link', { name: /^我帮你搜/ })).toBeInTheDocument();
   });
 
   it('侧边栏已移除「标签」与「站内搜索」导航（标签并入文章页）', () => {

@@ -73,6 +73,15 @@ export interface SiteContent {
   defaultBranch?: string;
 }
 
+export interface SiteSearchNudgeTool {
+  /** 短链主域名，由前端与路径前缀、生成的 slug 拼接。 */
+  shortLinkOrigin: string;
+  /** 短链部署到独立 Cloudflare Worker 时使用的路由前缀。 */
+  shortLinkPrefix: string;
+  /** 独立 Cloudflare Worker 创建短链 API，独立于静态前端部署。 */
+  createApiUrl: string;
+}
+
 export interface SiteConfig {
   title: string;
   subtitle: string;
@@ -95,6 +104,8 @@ export interface SiteConfig {
    * 这是公开配置项，**禁止**在此写入任何 API Token（Token 只存在于 Worker Secret）。
    */
   statusPageUrl?: string;
+  /** 我帮你搜：短链域名、Worker 路由前缀和映射 API（PagesCMS 可配置）。 */
+  searchNudgeTool?: SiteSearchNudgeTool;
   social: SiteSocial;
   author: SiteAuthor;
   toc?: SiteToc;

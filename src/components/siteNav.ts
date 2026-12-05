@@ -4,7 +4,17 @@
  * 新增页面时这里与 `config/routes.mjs` 需同步维护（见 ai-rules/layout-nav.md）。
  */
 
-import { Archive, BookOpen, House, Image as ImageIcon, MessageCircle, Stamp, TrainFront, Users } from 'lucide-react';
+import {
+  Archive,
+  BookOpen,
+  House,
+  Image as ImageIcon,
+  MessageCircle,
+  SearchCheck,
+  Stamp,
+  TrainFront,
+  Users,
+} from 'lucide-react';
 
 /** lucide 图标组件类型：沿用 Layout 既有写法，避免依赖 lucide 的类型导出名。 */
 type NavIcon = typeof BookOpen;
@@ -61,6 +71,7 @@ export const navGroups: NavGroup[] = [
     items: [
       { key: 'cover', path: '/cover', label: '封面生成器', hint: '制作文章封面', icon: ImageIcon },
       { key: 'watermark', path: '/watermark', label: '水印工具', hint: '给图片加文字水印', icon: Stamp },
+      { key: 'search-nudge', path: '/search-nudge', label: '我帮你搜', hint: '把问题变成搜索链接', icon: SearchCheck },
     ],
   },
 ];

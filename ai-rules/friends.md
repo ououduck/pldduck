@@ -21,12 +21,12 @@
 - `scripts/friend-link-check.mjs`（事件编排、抓取、GitHub API）
 - `scripts/lib/friend-backlink.mjs`（反链判定纯函数：`findBacklinkInAnchors` 是静态/渲染共用口径，`findBacklink` 只负责从 HTML 提取锚点）/ `scripts/lib/render-html.mjs`（渲染兜底：Playwright/Chromium + 逐请求 SSRF 护栏，失败一律退回静态结论）/ `scripts/lib/friend-form-core.mjs`（表单解析 + 记录校验，唯一校验权威；`withUnavailable` 是 B 道唯一的序列化出口）
 - `config/friend-blacklist.json`（Pages CMS「友链黑名单」直接编辑；匹配在 `scripts/lib/friend-blacklist.mjs`，泛域名口径见规则 15）
-- `scripts/friend-backlink-audit.mjs`（每周反链巡检：只读 + 优先检测 `backlinkUrl` + 渲染兜底 + 飞书汇总）/ `scripts/lib/friend-backlink-audit-core.mjs`（分类与报告文案纯函数）/ `.github/workflows/friend-backlink-audit.yml`
+- `scripts/friend-backlink-audit.mjs`（每周反链巡检：只读 + 优先检测 `backlinkUrl` + 渲染兜底 + Actions 日志报告）/ `scripts/lib/friend-backlink-audit-core.mjs`（分类与报告文案纯函数）/ `.github/workflows/friend-backlink-audit.yml`
 - `scripts/lib/friend-page-fetch.mjs`（申请检测与反链巡检共用的 HTML 抓取：逐跳重定向都重新做 SSRF 校验、受限状态码分类、限量读取 + 字符集解码）
 - `src/types.ts`（`Friend.unavailable` 的 JSDoc 与本节口径同步）
 - `scripts/generate-site-data.mjs`（失联分组：缺键视为 false，不视为主列表之外的独立来源）
 - `.github/workflows/friend-availability-audit.yml`（B 道：定时 + CMS 手动按钮）
-- `scripts/friend-availability-check.mjs`（B 道入口：探测 → 复测 → 计划 → 单键写入 → dispatch 部署 → 飞书报告）
+- `scripts/friend-availability-check.mjs`（B 道入口：探测 → 复测 → 计划 → 单键写入 → dispatch 部署 → Actions 日志摘要）
 - `scripts/lib/friend-availability-core.mjs`（B 道判定纯函数：`classifyAuditVerdict` / `buildRunPlan`）
 - `scripts/lib/friend-repo-io.mjs`（两条路径共用的 GitHub Contents API 层：读/写 + sha 乐观锁 + workflow dispatch）
 
@@ -38,8 +38,8 @@
 
 4. **自动收录 + 失败转人工（2026-11 用户授权）**：反链检测（`opened`/`edited`/`reopened`/申请人评论触发：先 `findBacklink` 静态解析，未命中且页面可达时再用 `renderPage` 无头浏览器渲染一次）有两条出路：
    - **全部通过（表单合法 + 站点/头像可达 + 反链 `found`）→ 机器人自动写文件、触发部署并关闭 Issue**，评论标题写明「已收录：自动检测全部通过」并附检测证据；
-   - **任一环节没通过（表单异常 / 站点或头像打不开 / `not-found` / `js-only` / `restricted` / `fetch-error` / `offsite`）→ 只产出证据评论 + 检测标签 + 飞书「待审核」，Issue 保持开启，等站长人工处理**：确认收录就打 `friend-approved` 标签（`publishRecord` 走同一条写入路径，评论固定写「人工审核已通过，已添加至友链页」，写完自动关闭 Issue）；决定不收就直接手动关闭 Issue —— **不再有「拒绝」标签与固定拒绝文案**。
-     **检测触发面只有四个事件**：`opened` / `edited` / `reopened` / 申请人或协作者的新评论（`issue_comment.created`）。**`issues.labeled` 只认 `friend-approved`，`friend-link` 标签不触发检测** —— 模板与页面预填都会在创建时打上该标签，GitHub 会额外发一次 `labeled`，两边都触发会让一次申请连发两条重复评论（2026-11 修复；workflow 的 `on.issues` 注释、`friend-link-check.mjs` 的 `resolveRoute` 注释与 `findBacklink` 触发面都在案，改回两边触发会重新出现重复评论）。**标签不是检测门槛**：外部申请人没有仓库写权限时，GitHub 不会把预填链接里的 `labels=friend-link` 应用到他们创建的空白 Issue 上（2026-11 实测：正文预填成功、标签为空、申请被静默跳过），所以 `opened`/`edited`/`reopened` 与评论重测同时接受「有 `friend-link` 标签」**或**「正文含两个必填段标题」（`looksLikeFriendApplication`，判定逻辑在 `friend-form-core.mjs` 并有单测）；检测结束/收录后机器人自己补打 `friend-link` 标签，后续评论重测不受影响。**可达性检查**（2026-10 授权，2026-11 改为转人工）：检测前先探申报的站点地址与头像，任一在 Actions 出口（境外 IP）拿不到 2xx/3xx —— 连接超时/被拒、DNS 失败、4xx（含 403 的禁海外/反爬）、5xx —— 即回复固定话术 `UNREACHABLE_NOTICE`（或 `AVATAR_UNREACHABLE_NOTICE`）、打 `friend-unreachable`、**保持开启**、推飞书「待人工」，跳过反链检测；站长确认可放过就打 `friend-approved`，不收就直接关闭。
+   - **任一环节没通过（表单异常 / 站点或头像打不开 / `not-found` / `js-only` / `restricted` / `fetch-error` / `offsite`）→ 只产出证据评论 + 检测标签，Issue 保持开启，等站长人工处理**：确认收录就打 `friend-approved` 标签（`publishRecord` 走同一条写入路径，评论固定写「人工审核已通过，已添加至友链页」，写完自动关闭 Issue）；决定不收就直接手动关闭 Issue —— **不再有「拒绝」标签与固定拒绝文案**。
+     **检测触发面只有四个事件**：`opened` / `edited` / `reopened` / 申请人或协作者的新评论（`issue_comment.created`）。**`issues.labeled` 只认 `friend-approved`，`friend-link` 标签不触发检测** —— 模板与页面预填都会在创建时打上该标签，GitHub 会额外发一次 `labeled`，两边都触发会让一次申请连发两条重复评论（2026-11 修复；workflow 的 `on.issues` 注释、`friend-link-check.mjs` 的 `resolveRoute` 注释与 `findBacklink` 触发面都在案，改回两边触发会重新出现重复评论）。**标签不是检测门槛**：外部申请人没有仓库写权限时，GitHub 不会把预填链接里的 `labels=friend-link` 应用到他们创建的空白 Issue 上（2026-11 实测：正文预填成功、标签为空、申请被静默跳过），所以 `opened`/`edited`/`reopened` 与评论重测同时接受「有 `friend-link` 标签」**或**「正文含两个必填段标题」（`looksLikeFriendApplication`，判定逻辑在 `friend-form-core.mjs` 并有单测）；检测结束/收录后机器人自己补打 `friend-link` 标签，后续评论重测不受影响。**可达性检查**（2026-10 授权，2026-11 改为转人工）：检测前先探申报的站点地址与头像，任一在 Actions 出口（境外 IP）拿不到 2xx/3xx —— 连接超时/被拒、DNS 失败、4xx（含 403 的禁海外/反爬）、5xx —— 即回复固定话术 `UNREACHABLE_NOTICE`（或 `AVATAR_UNREACHABLE_NOTICE`）、打 `friend-unreachable`、**保持开启**并标记待处理，跳过反链检测；站长确认可放过就打 `friend-approved`，不收就直接关闭。
 5. **反链判定口径**（改动必须同步本节，不得只写在代码注释里）：
    - 只认 `<a href>` 解析出的绝对 http(s) 地址；host 必须**精确等于或为子域**于 `www.pldduck.com` / `pldduck.com`（`pldduck.com.evil.net`、`evil-pldduck.com` 不算命中）。
    - 判定前先剥离 HTML 注释（主题里注释掉的友链是最可能的假阳性来源）；`<img src>`、`rel=canonical`、`meta refresh`、JS 字符串里的链接一律不算。
@@ -63,20 +63,20 @@
    - 判定不可达必须**等 30s 复测一次、两次都失败才动开关**；`RESTRICTED` / `BLOCKED` / 记录解析失败一律**冻结不动**，只进报告。
    - **不可达占比 ≥50%（且样本 ≥4）判为「是我们出不去，不是它们挂了」，整轮熔断**：丢弃全部写入（含恢复），只报告。单靠 3 个上限挡不住出口 IP 被封 —— 每晚标 3 个、五晚就清空友链，所以主力护栏是熔断 + 冻结，上限只是最后一道。
    - 只认 dispatch `payload.repository.ref == main` 且 `GITHUB_REF` 为 `refs/heads/main`；有实际提交才 `workflow_dispatch` 调 `deploy.yml` 一次。
-7. **机制事实**：**GITHUB_TOKEN 的 push 不会触发任何 workflow**（GitHub 防自循环）。所以机器人提交 `friends/*.json` 后 `ci.yml` 与 `push: main` 的飞书通知都不会跑 —— 记录校验必须在写入前完成（`generate-site-data.mjs` 对坏记录只 warn+skip，靠 CI 兜不住），收录通知必须由机器人自己发，部署必须由机器人 `workflow_dispatch` 调 `deploy.yml`（该能力自 2022-09 起官方支持，需 `actions: write`）。
+7. **机制事实**：**GITHUB_TOKEN 的 push 不会触发任何 workflow**（GitHub 防自循环）。所以机器人提交 `friends/*.json` 后 CI 不会自动跑 —— 记录校验必须在写入前完成（`generate-site-data.mjs` 对坏记录只 warn+skip，靠 CI 兜不住），部署必须由机器人 `workflow_dispatch` 调 `deploy.yml`（该能力自 2022-09 起官方支持，需 `actions: write`）。
 8. **防自循环**：`labeled` 分支只处理 `friend-approved`（`friend-link` 标签**不**触发检测，见规则 4 的重复触发说明），且要求 `sender.type != 'Bot'`；机器人评论正文嵌 `<!-- pldduck-friend-bot:v1 -->` 标记，带标记的评论一律跳过；评论重测只认 Issue 作者或 `author_association ∈ {OWNER,MEMBER,COLLABORATOR}`；机器人永不编辑 Issue 正文（否则自触发 `edited`）。
 9. **搜索过滤**：`getFriendDomain`（new URL 解析）结果必须预计算 Map 缓存（禁止每次击键对全部友链重复解析）；大小写统一用 toLowerCase（非 toLocaleLowerCase，locale 无关）。
 10. **SSG 确定性**：友链列表与失联分组首帧由 `getInitialFriends()` 渲染。
 11. **无卡片光效**：友链已改为卡片式条目（surface/surface-muted 色块，见规则 13），历史 `useSpotlight` / `SpotlightLayer` 已删除；**不得**恢复 pointermove 光斑、卡片高亮层或重边框，交互反馈只靠 hover 色块/文字色（见规则 12/13）。
-12. **日志与评论安全**：Issue 标题/正文/用户字段进 Actions 日志或 Issue 评论前必须过 `sanitizeLogValue`，URL 必须过 `sanitizeUrlForLogs`；评论/通知文案是固定串 + 常量邮箱，不掺任何用户输入；飞书通知另须遵守「纯文字、无 Emoji」（见 [feishu-webhook.md](feishu-webhook.md) 规则 6）。
+12. **日志与评论安全**：Issue 标题/正文/用户字段进 Actions 日志或 Issue 评论前必须过 `sanitizeLogValue`，URL 必须过 `sanitizeUrlForLogs`；自动化写入 Issue 的评论文案使用固定说明，不直接拼接未经净化的用户输入。
 13. **编辑式页头**：删除英文大写眉题；页头是 `rounded-overlay bg-surface p-5 md:p-7` 的卡片，`h1` 用 `font-sans text-4xl font-bold md:text-5xl`、文案「友情链接」，描述低对比文字；右侧「随机前往」是 ghost 按钮（`min-h-11`、hover `surface-muted`、无可访问友链时 `disabled`），**不得**改回实底/描边按钮或恢复英文眉题。
 14. **卡片化视觉（2026-11 更新）**：页头、搜索区、申请面板、本站信息、表单、提示、失联面板、友链主列表与失联列表全部改为卡片式：页头/搜索/面板用 `rounded-overlay bg-surface`，内部分节用 `rounded-overlay bg-surface-muted p-4 md:p-5`，友链条目本身是 `rounded-overlay bg-surface-muted p-4`（hover `bg-surface`），主列表/失联列表为 1 / md:2 / lg:3 列 `gap-3` 网格。**不得**恢复旧的 `border-t`/`divide-y` 细线列表、三张独立卡片或重边框；amber 的「信息修改联系」块仍保留（`bg-amber-500/10` + `warning` 语义色，必须显眼）。
 15. **友链黑名单（2026-11 用户授权）**：站长在 Pages CMS 的「友链黑名单」（`config/friend-blacklist.json` 的 `domains`）维护域名，匹配逻辑在 `scripts/lib/friend-blacklist.mjs`（纯函数 + 单测），口径：
     - 大小写不敏感；条目可以是域名或完整 URL（只取主机名）；国际化域名转 punycode 后比较；
     - `example.com` 匹配裸域 + 所有子域；`*.example.com` 只匹配子域（不匹配裸域）；其它位置出现 `*`、空条目、单标签域名一律判无效并忽略（无效条数记日志，不影响有效条目）；
     - 检查范围是**站点地址、反链页面、头像**三个地址（防止「申报 A 站、反链挂在被拉黑的 B 站」绕过）。
-      命中后：固定文案评论 + 打 `friend-blacklisted`、**关闭 Issue**、飞书「已拦截」，不写文件、不进入人工审核；`publishRecord` 里还有一层纵深防御，人工打 `friend-approved` 也会被拦（要收录须先从 CMS 移除该域名）。黑名单配置读不出来时**不静默放行**：评论提示配置不可用、打 `friend-needs-info` 转人工。
-16. **反链巡检（只读，2026-11 改为每周）**：`.github/workflows/friend-backlink-audit.yml` **每周一 03:00 UTC（北京时间周一 11:00）** + Pages CMS「友链反链巡检」按钮；逐个检查 `friends/*.json`（跳过 `unavailable: true`，失联是 B 道的职责）是否仍挂着指向本站的反链：**检测入口优先用记录的 `backlinkUrl`（见规则 17），为空才回落站点首页** → 静态抓取优先 → 未命中且页面可达时用无头浏览器渲染兜底 → 分类：`found` = 正常；`not-found` / `js-only` = 未检测到；`offsite` / `restricted` / `fetch-error`、以及静态 `js-only` 但渲染失败 = 无法判定。结果汇总推飞书（全部正常且都已填友链页面地址时不发，`FRIEND_AUDIT_ALWAYS_NOTIFY=1` 可强制常报；`dry_run` dispatch 输入只打印）。**只读：不写仓库、不改 Issue、不删任何友链、不触发部署**（2026-11 用户明确要求「检测到没有反链只发飞书通知，不要直接删除」），下架仍在 Pages CMS 人工处理；渲染总预算与环境变量见 `.env.example`。飞书报告同样遵守「纯文字、无 Emoji」，且必须写明「仅通知、不会自动删除」。
+      命中后：固定文案评论 + 打 `friend-blacklisted`、**关闭 Issue**，不写文件、不进入人工审核；`publishRecord` 里还有一层纵深防御，人工打 `friend-approved` 也会被拦（要收录须先从 CMS 移除该域名）。黑名单配置读不出来时**不静默放行**：评论提示配置不可用、打 `friend-needs-info` 转人工。
+16. **反链巡检（只读，每周一执行）**：`.github/workflows/friend-backlink-audit.yml` 每周一 03:00 UTC（北京时间 11:00）运行，也可从 Pages CMS「友链反链巡检」按钮手动触发。逐条检查 `friends/*.json`（跳过 `unavailable: true`）：优先访问 `backlinkUrl`，未填写时回落站点首页；先静态抓取，未命中且页面可访问时再用浏览器渲染兜底。结论分为正常、未检测到、无法判定，并单独列出未填写反链页面地址的条目。完整检查表与报告写入 GitHub Actions 日志；脚本只读，不写仓库、不修改 Issue、不删除或下架友链、不触发部署。需要调整时由站长在 Pages CMS 人工处理。渲染预算与相关环境变量见 `.env.example`。
 17. **友链页面地址 `backlinkUrl`（2026-11 用户授权新增的第 7 个键）**：好友通常把本站链接挂在 `/links`、`/friends` 这类子页面，抓站点首页看不到反链 —— 这是「存量友链无法复核」的根因。因此：
     - `friends/*.json` 增加 `backlinkUrl`（友链页面地址），Pages CMS「友链」集合里可编辑（`.pages.yml` 已声明该字段，缺了它 CMS 保存会丢键）；
     - **只在有值时写这个键**：为空不写空串键，避免给每条存量记录制造一次无意义的 diff；`buildRecordJson` / `mergeRecordJson` / `withUnavailable` 三处都必须保证这一点；
@@ -89,7 +89,6 @@
 
 - Issue 表单只有 `required` 校验（GitHub 至今未实现正则/长度/URL 校验），模板里的 `description` 只是提示 —— 真正的校验在 `friend-form-core.mjs`。改模板字段 label 必须同步 `FRIEND_FIELDS`，漂移测试会变红。
 - **未命中评论只给证据**：`renderDetectComment` 在 `not-found` / `js-only` 时只输出标题 +「申报信息」+「反链检测」两段证据，不再重复「请检查以下几点…」的指导（2026-11 用户要求删掉）；指导口径只保留在 Issue 模板的「申请须知」里，不要加回来。
-- **飞书通知一律纯文字**：标题与正文不得出现 Emoji（2026-11 用户明确要求），结论用中文文案区分；事件配色由 `scripts/lib/feishu-webhook.mjs` 的映射决定，不要写进消息。
 - 改检测/渲染/黑名单/巡检口径时，按 [testing.md](testing.md) 规则 23 跑对应的纯函数测试；改共用抓取层 `friend-page-fetch.mjs` 还要做一次 `--check-url` 冒烟。
 - Issue 表单的正文段序与 label 是解析契约；解析有任何异常（缺段/重复段/乱序）都判 `ambiguous` 转人工，**绝不猜测字段值**。
 - 反链检测以**静态抓取**为主、未命中时用无头浏览器兜底渲染（2026-11），JS 挂件也能识别，但仍可能因加载慢、被墙或反爬拦截而漏检；「不要求服务端直出，但服务端直出的 `<a href>` 最稳」这句提醒只写在**Issue 模板的「申请须知」**里（检测评论只给证据、不再重复指导；页面申请卡已于 2026-10 经用户授权删掉这段重复说明，勾选项只保留「我已在自己的站点上添加了指向本站的链接」），别把它从模板里也删掉 —— 申请人绕过页面直接用模板时，那是唯一能看到口径的地方。渲染兜底的开关是 `FRIEND_RENDER_FALLBACK`（默认开）、单次超时与总预算见 `.env.example`。

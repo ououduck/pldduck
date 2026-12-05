@@ -1,7 +1,6 @@
 /**
- * workflows-config.test.mjs — .github/workflows 与 Pages CMS 按钮、飞书白名单、
- * ai-rules 计数之间的契约。此前没有任何测试看过 workflow 目录，
- * 「新增 workflow 忘了进飞书白名单」这类漂移只能靠人记住（ai-rules/ci-cd.md 规则里写着）。
+ * workflows-config.test.mjs — .github/workflows 与 Pages CMS 按钮、ai-rules 计数之间的契约。
+ * 此前没有任何测试看过 workflow 目录，脚本负责守护 workflow 清单与 Pages CMS 动作引用。
  */
 
 import fs from 'node:fs';
@@ -12,7 +11,6 @@ import yaml from 'js-yaml';
 
 const ROOT_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const WORKFLOWS_DIR = path.join(ROOT_DIR, '.github', 'workflows');
-const FEISHU_FILE = 'feishu-webhook.yml';
 
 const readWorkflow = (file) => yaml.load(fs.readFileSync(path.join(WORKFLOWS_DIR, file), 'utf8'));
 
@@ -38,33 +36,10 @@ describe('workflow 清单', () => {
     expect(workflowFiles().length).toBeGreaterThan(5);
   });
 
-  it('每个 workflow 都有 name（飞书白名单按 name 匹配）', () => {
+  it('每个 workflow 都有 name', () => {
     for (const file of workflowFiles()) {
       expect(readWorkflow(file).name, `${file} 缺 name`).toBeTruthy();
     }
-  });
-});
-
-describe('飞书白名单覆盖', () => {
-  const whitelist = readWorkflow(FEISHU_FILE).on.workflow_run.workflows;
-
-  it('除自身外每个 workflow 的 name 都在白名单里', () => {
-    const missing = workflowFiles()
-      .filter((file) => file !== FEISHU_FILE)
-      .map((file) => readWorkflow(file).name)
-      .filter((name) => !whitelist.includes(name));
-    expect(missing, `未加入 feishu-webhook.yml 白名单：${missing.join(', ')}`).toEqual([]);
-  });
-
-  it('白名单里没有指向已删除 workflow 的僵尸条目', () => {
-    const names = new Set(workflowFiles().map((file) => readWorkflow(file).name));
-    const stale = whitelist.filter((name) => !names.has(name));
-    expect(stale, `白名单里有不存在的 workflow：${stale.join(', ')}`).toEqual([]);
-  });
-
-  it('白名单按字母序（便于人工 diff）', () => {
-    // 默认码点排序，与白名单现有写法一致（"CI" 在 "Check Broken Links" 之前；localeCompare 会给出相反结果）。
-    expect([...whitelist].sort()).toEqual(whitelist);
   });
 });
 

@@ -2,11 +2,11 @@
 
 ## 功能概述
 
-GitHub Actions 自动化：ci（push/PR 全量门禁）、deploy（手动部署到 Cloudflare Worker：Workers Static Assets + 小型 Worker 运行时，仅 `GET /api/status` 同源代理 Better Stack）、feishu-webhook、comment 三件套、akismet、notify-post-update、check-broken-links、friend-link（友链反链检测：静态抓取为主、未命中用 Playwright/Chromium 渲染兜底；人工放行后写文件并触发部署）、friend-backlink-audit（每日友链反链巡检：只读 + 渲染兜底 + 飞书报告）、friend-availability-audit（每日友链失联巡检，双向同步 `unavailable`）；PagesCMS 动作按钮（.pages.yml）。
+GitHub Actions 自动化（共 10 个 workflow）：CI（push/PR 门禁）、手动部署、评论审核与反垃圾、文章更新订阅、死链扫描、友链申请/巡检；Pages CMS 按钮见 `.pages.yml`。友链申请通过 GitHub Issue 处理；反链巡检只读，结果保存在 Actions 日志。
 
 ## 关键文件
 
-- `.github/workflows/*.yml`（11 个）
+- `.github/workflows/*.yml`（10 个）
 - `.pages.yml`（CMS 集合/字段/动作按钮）
 
 ## 修改规则（必须遵守）
@@ -15,8 +15,7 @@ GitHub Actions 自动化：ci（push/PR 全量门禁）、deploy（手动部署�
 2. **并发与超时**：所有 workflow 保持 concurrency 策略（串行/取消语义按事件类型合理选择）与 timeout-minutes。
 3. **secrets 最小传递**：只传给需要的步骤；日志不得输出 secrets（GitHub 会脱敏 CI 侧，本地运行无保护）。
 4. **构建同源**：deploy 与 ci 必须共用 `npm run build` 同一流程，禁止双套构建。
-5. **白名单同步**：新增 workflow 必须同步 feishu-webhook.yml 的 workflow_run 白名单
-   （`scripts/workflows-config.test.mjs` 会钉住白名单覆盖、`.pages.yml` 指向与本文件计数，漂移即红）。
+5. **workflow 配置同步**：修改 workflow 名称或入口时，必须同步 `.pages.yml` 动作引用与 README/ai-rules 清单；`scripts/workflows-config.test.mjs` 会校验引用与文件存在性。
 6. **版本固定**：第三方 action 用 major tag（checkout@v5 等）；CLI 工具（wrangler）用精确版本（部署可复现）。
 7. **PagesCMS 字段白名单**：.pages.yml 的 siteConfig / commentsConfig / friendBlacklist fields 必须覆盖各自配置文件实际使用的全部键（缺字段 CMS 保存会丢数据）。
 8. **CI 门禁**：check/test/build 三 job 的职责边界保持（类型+内容校验 / 单测 / 构建+审计）。
@@ -38,7 +37,7 @@ GitHub Actions 自动化：ci（push/PR 全量门禁）、deploy（手动部署�
       的 `unavailable` **单个键**（2026-10 用户明确授权，含覆盖站长手工勾选；护栏见 ai-rules/friends.md）。
       自动判定要写数据必须同时具备：只改一个已知键、单轮标记上限、失败复测、全局熔断
       （判定异常时只报告不写）、受限结果冻结不动、写入点按固定文件名定位。缺任一条即改成人工触发。
-    - **只读巡检**：`friend-backlink-audit` 只有 `contents: read`，只推飞书报告，不写仓库、不改 Issue、不触发部署；新增巡检类 workflow 默认只读，确需写入时按上面 A/B 道的护栏单独评估。
+    - **只读巡检**：`friend-backlink-audit` 只有 `contents: read`，结果写入 Actions 汇总日志，不写仓库、不修改友链、不触发部署；新增巡检类 workflow 默认只读，确需写入时按上面 A/B 道的护栏单独评估。
     - 两道共同：文件名不由正文派生、单次只改一个文件、sha 乐观锁、只扩 permissions 的声明范围。
       job 级 permissions 只能收窄不能扩权，故 workflow 级必须声明到实际最大值
       （后人「优化」成 read 会静默失去写入能力）。
@@ -55,11 +54,9 @@ GitHub Actions 自动化：ci（push/PR 全量门禁）、deploy（手动部署�
 
 ## 常见陷阱
 
-- workflow 名称（name:）是 feishu-webhook 白名单与 .pages.yml 动作的匹配键，改名需三处同步；`deploy.yml` 的 `Deploy to Cloudflare Worker` 即三处之一。
+- `.pages.yml` 动作的 `workflow` 必须与 `.github/workflows/` 中的文件名一致；工作流 `name:` 便于 GitHub Actions 页面识别，改名时同步更新文档与测试。
 - concurrency group 名跨 workflow 同值时互相串行（评论双过滤器的既有行为）。
-- **GITHUB_TOKEN 的 push 不触发任何 workflow**（GitHub 防自循环）：机器人提交文件后 `ci.yml`
-  与 `push: main` 的通知都不会跑，所以校验必须在写入前完成、通知必须由写入方自己发；
-  但 `workflow_dispatch` 可以被 GITHUB_TOKEN 调用（需 `actions: write`，2022-09 起官方支持）。
+- **GITHUB_TOKEN 的 push 不触发其他 workflow**（GitHub 防自循环）：机器人提交文件后 CI 不会自动运行，因此写入前必须完成内容校验；需要部署时由写入方显式 `workflow_dispatch` 调用 `deploy.yml`（需 `actions: write`）。
 - 部署目标别再退回「只配静态资产」：当前是 Worker + Static Assets，`worker/index.mjs`
   只处理 `/api/*`；`run_worker_first` 一旦放宽，静态资源会开始消耗 Worker 请求额度，平台限流
   （1027）时整站受影响。状态接口失败时由前端兜底为中性「服务状态」，不得把它当作部署失败。

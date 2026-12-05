@@ -25,7 +25,6 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { parseEnvNumber } from './lib/env.mjs';
-import { sendFeishuWebhookMessage } from './lib/feishu-webhook.mjs';
 import {
   createActionLogger,
   formatError,
@@ -409,8 +408,6 @@ const resolveApplication = (issue) => {
   return { parsed, validated, filename };
 };
 
-const issueUrl = (number) => `https://github.com/${OWNER}/${REPO}/issues/${number}`;
-
 /* ------------------------------------------------------------------ */
 /* A. 检测阶段：全部通过自动收录，其余只出证据转人工                     */
 /* ------------------------------------------------------------------ */
@@ -425,7 +422,6 @@ const runDetect = async (issue) => {
   if (blocked) {
     await postComment(issue.number, comment);
     await syncDetectionLabel(issue, LABELS.needsInfo);
-    await notify('friend-review', `【友链待审核】#${issue.number} ${blocked}（表单有问题）\n${issueUrl(issue.number)}`);
     logger.info('检测阶段：表单不可用，已退回', { reason: blocked });
     return;
   }
@@ -444,7 +440,6 @@ const runDetect = async (issue) => {
       }),
     );
     await syncDetectionLabel(issue, LABELS.needsInfo);
-    await notify('friend-review', `【友链需人工】#${issue.number} 黑名单配置不可用\n${issueUrl(issue.number)}`);
     return;
   }
   if (blacklist.invalid > 0) {
@@ -458,15 +453,6 @@ const runDetect = async (issue) => {
     await postComment(issue.number, renderBlacklistedComment({ url: blacklistHit.url }));
     await syncDetectionLabel(issue, LABELS.blacklisted);
     await closeIssue(issue.number, 'not_planned');
-    await notify(
-      'friend-blacklisted',
-      [
-        `【友链已拦截】#${issue.number} 命中黑名单`,
-        `地址：${sanitizeLogValue(blacklistHit.url)}`,
-        `规则：${sanitizeLogValue(blacklistHit.source)}`,
-        issueUrl(issue.number),
-      ].join('\n'),
-    );
     logger.info('命中友链黑名单，已拦截', {
       issue: issue.number,
       host: blacklistHit.host,
@@ -482,16 +468,6 @@ const runDetect = async (issue) => {
   if (!site.reachable || !avatar.reachable) {
     await postComment(issue.number, renderUnreachableComment({ site, avatar }));
     await syncDetectionLabel(issue, LABELS.unreachable);
-    await notify(
-      'friend-review',
-      [
-        `【友链待人工】#${issue.number} ${validated.record.name}（站点/头像打不开）`,
-        `站点：${site.reachable ? '可访问' : '打不开'} — ${sanitizeLogValue(site.reason)}`,
-        `头像：${avatar.reachable ? '可访问' : '打不开'} — ${sanitizeLogValue(avatar.reason)}`,
-        `申请人：${issue.user?.login || '未知'}`,
-        issueUrl(issue.number),
-      ].join('\n'),
-    );
     logger.info('可达性检查未通过，转人工', {
       issue: issue.number,
       siteReachable: site.reachable,
@@ -522,7 +498,6 @@ const runDetect = async (issue) => {
           next: '站长可检查 Actions 日志后重新打 `friend-approved` 标签手动放行。',
         }),
       );
-      await notify('friend-review', `【友链需人工】#${issue.number} 自动收录失败\n${issueUrl(issue.number)}`);
       return;
     }
     if (published.published) {
@@ -544,18 +519,6 @@ const runDetect = async (issue) => {
   await syncDetectionLabel(issue, VERDICT_LABEL[verdict.verdict] ?? LABELS.needsInfo);
   await addLabels(issue.number, [LABELS.link]);
 
-  await notify(
-    'friend-review',
-    [
-      `【友链待审核】#${issue.number} ${validated.record.name}`,
-      `检测结论：${verdict.verdict} — ${verdict.message}`,
-      `站点：${validated.record.url}`,
-      `申请人：${issue.user?.login || '未知'}`,
-      issueUrl(issue.number),
-    ]
-      .filter(Boolean)
-      .join('\n'),
-  );
   logger.info('检测未通过，转人工', {
     issue: issue.number,
     verdict: verdict.verdict,
@@ -732,17 +695,6 @@ const publishRecord = async ({ issue, validated, filename, verdict, source }) =>
   );
   await addLabels(issue.number, [LABELS.link, LABELS.approved, LABELS.added]);
 
-  await notify(
-    'friend-added',
-    [
-      `【友链已收录】#${issue.number} ${record.name}`,
-      `${action} ${filePath}（commit ${commitSha.slice(0, 7)}）`,
-      `站点：${record.url}`,
-      `检测：${verdict?.verdict ?? '未执行'}`,
-      deployed ? '已触发 deploy.yml，部署跑完后生效' : '部署触发失败，请手动运行 deploy.yml',
-      issueUrl(issue.number),
-    ].join('\n'),
-  );
   logger.info('友链已入库', { file: filePath, source, deployed });
   return { published: true };
 };
@@ -760,10 +712,6 @@ const runApply = async (issue) => {
       `${comment}\n\n> 本次 \`friend-approved\` 未执行：正文在等待期间被改动过。改正后请重新打标签。`,
     );
     logger.warn('审核通过但表单不可用，未写入', { issue: issue.number, reason: blocked });
-    await notify(
-      'friend-review',
-      `【友链需人工】#${issue.number} 已通过审核但${blocked}，未写入\n${issueUrl(issue.number)}`,
-    );
     return;
   }
 
@@ -777,24 +725,6 @@ const runApply = async (issue) => {
   const published = await publishRecord({ issue, validated, filename, verdict, source: 'manual' });
   // 人工放行同样在文件写入后关闭 Issue（与自动收录保持一致）。
   if (published.published) await closeIssue(issue.number, 'completed');
-};
-
-/* ------------------------------------------------------------------ */
-/* 飞书通知                                                             */
-/* ------------------------------------------------------------------ */
-
-const notify = async (event, text) => {
-  if (DRY_RUN) {
-    logger.info('DRY_RUN: 跳过飞书通知', { event });
-    if (PRINT) console.log(`\n----- 飞书(${event}) -----\n${text}\n`);
-    return;
-  }
-  try {
-    await sendFeishuWebhookMessage(text, { event, title: 'pldduck 友链' });
-  } catch (error) {
-    // 通知失败不影响收录/拒绝本身（评论与文件才是事实）。
-    logger.warn('飞书通知发送失败', { event, error: formatError(error) });
-  }
 };
 
 /* ------------------------------------------------------------------ */

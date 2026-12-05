@@ -24,6 +24,7 @@ const Friends = lazy(pageLoaders['/friends']);
 const ShuoShuoPage = lazy(pageLoaders['/shuoshuo']);
 const CoverGenerator = lazy(pageLoaders['/cover']);
 const Watermark = lazy(pageLoaders['/watermark']);
+const SearchNudge = lazy(pageLoaders['/search-nudge']);
 const SearchPage = lazy(pageLoaders['/search']);
 const Privacy = lazy(pageLoaders['/privacy']);
 const NotFound = lazy(() => import('./pages/NotFound').then((m) => ({ default: m.NotFound })));
@@ -155,6 +156,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/shuoshuo/page/:page" element={<ShuoShuoPage />} />
           <Route path="/cover" element={<CoverGenerator />} />
           <Route path="/watermark" element={<Watermark />} />
+          <Route path="/search-nudge" element={<SearchNudge />} />
           <Route path="/search" element={<SearchPage />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="*" element={<NotFound />} />

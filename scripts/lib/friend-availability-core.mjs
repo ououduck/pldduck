@@ -193,10 +193,10 @@ export const planToRows = (plan) =>
   }));
 
 /**
- * 飞书正文（纯文本，卡片由 feishu-webhook 组装）。URL 一律脱敏：
+ * 失联巡检文本报告。
  * 友链条目的 url 是用户可控文本，可能带 userinfo 凭据。
  */
-export const planToFeishuText = (plan, { dryRun = false } = {}) => {
+export const planToReportText = (plan, { dryRun = false } = {}) => {
   const { summary } = plan;
   const head = [
     `检查 ${summary.checked}｜不可达 ${summary.dead}｜标记 ${summary.marks}｜恢复 ${summary.restores}｜受限 ${summary.restricted}｜抖动 ${summary.flaky}`,

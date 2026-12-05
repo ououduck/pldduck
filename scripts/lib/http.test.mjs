@@ -73,7 +73,7 @@ describe('createTimeoutSignal', () => {
 });
 
 describe('sanitizeUrlForLogs', () => {
-  it('脱敏 Feishu Webhook 查询串密钥', () => {
+  it('脱敏查询串凭据', () => {
     expect(sanitizeUrlForLogs('https://example.com/hook?key=secret')).toBe('https://example.com/hook?***');
   });
 

@@ -22,7 +22,7 @@
   在浏览器里连续变形而不是淡出淡入；不支持的环境自动退回纯 CSS 淡入，`prefers-reduced-motion` 下全部关闭。
 - **全站深色唯一**：黑白强对比语义 Token。
 - **分发力**：OG/Twitter Card、JSON-LD、RSS、Sitemap、`llms.txt`、Service Worker 离线壳。
-- **自动化**：文章评论反垃圾、友链申请/巡检/黑名单、外链扫描、飞书通知，全部由 GitHub Actions 驱动。
+- **自动化**：文章评论反垃圾、友链申请/巡检/黑名单、外链扫描，全部由 GitHub Actions 驱动。
 
 ## 页面一览
 
@@ -94,7 +94,7 @@ pldduck/
 ├── src/               # 页面、组件、services、hooks、utils、SSR 路由数据
 ├── ai-rules/          # 各模块约束清单（改动前必读）
 ├── .pages.yml         # Pages CMS 集合、字段与动作按钮
-└── .github/workflows/ # 构建、部署、评论审核、友链/反链巡检、通知
+└── .github/workflows/ # 构建、部署、评论审核、友链/反链巡检
 ```
 
 `generated/`、`public/feed.xml` 与 Sitemap 都是构建产物，不要手工编辑。
@@ -130,8 +130,7 @@ npm ci && npm run build
 npx --yes wrangler@4.123.0 deploy
 ```
 
-GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`FEISHU_WEBHOOK_URL`、
-`AKISMET_API_KEY`。`BETTERSTACK_API_TOKEN` 是 Cloudflare Worker Secret，不配在 GitHub。
+GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`AKISMET_API_KEY`。`BETTERSTACK_API_TOKEN` 是 Cloudflare Worker Secret，不配在 GitHub。
 
 ## 友情链接
 
@@ -151,7 +150,7 @@ GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`FEISHU_WEBH
 | 任务 | 频率 | 说明 |
 | --- | --- | --- |
 | 失联巡检 | 每天 02:00 UTC | 两次探测都打不开 → 移入「已失联的博客」；恢复后自动移回 |
-| 反链巡检 | 每天 03:00 UTC | 只读检查每条友链是否仍挂本站反链（渲染兜底），异常站点汇总推飞书 |
+| 反链巡检 | 每周一 03:00 UTC | 只读检查友链页面是否仍挂本站反链（必要时浏览器渲染兜底）；结果写入 Actions 日志，不自动下架 |
 
 友链数据在 [`friends/`](https://github.com/ououduck/pldduck/tree/main/friends)，可在 GitHub 直接查阅。
 
@@ -162,14 +161,13 @@ GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`FEISHU_WEBH
 | `ci.yml` | push / PR | 数据校验、类型检查、测试、构建与 SEO 审计 |
 | `deploy.yml` | 手动 / CMS 按钮 | 构建并部署到 Cloudflare Worker |
 | `friend-link.yml` | 友链 Issue 事件 | 申请检测、自动收录或转人工、黑名单拦截 |
-| `friend-backlink-audit.yml` | 每日 / 手动 | 反链巡检（只读，结果推飞书） |
+| `friend-backlink-audit.yml` | 每周 / 手动 | 反链巡检（只读，结果写入 Actions 日志，不自动下架） |
 | `friend-availability-audit.yml` | 每日 / 手动 | 失联巡检，双向同步 `unavailable` |
 | `comment-keyword-filter.yml` | 文章评论事件 | 关键词拦截（minimize/delete） |
 | `comment-keyword-recheck.yml` | 手动 | 用当前关键词全量复查历史评论 |
 | `akismet-discussion-comment-check.yml` | 文章评论事件 | Akismet 垃圾评论识别 |
-| `check-broken-links.yml` | 手动 | 扫描文章外链失效情况并推飞书 |
+| `check-broken-links.yml` | 手动 / 每周 | 扫描文章外链失效情况并在 Actions 日志输出报告 |
 | `notify-post-update.yml` | 文章更新 | 向订阅 Issue 推送新文章通知 |
-| `feishu-webhook.yml` | push / 评论 / workflow 完成 | 飞书机器人通知 |
 
 评论相关的三个 workflow 只作用于**文章评论区**（`comments.config.json` 的 `comments.category`）；
 非「文章评论」分类的讨论一律跳过。

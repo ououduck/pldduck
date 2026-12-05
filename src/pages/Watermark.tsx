@@ -35,7 +35,7 @@ const positions: Array<{ value: WatermarkPosition; label: string }> = [
 ];
 
 const inputClass = 'editorial-input';
-const cardClass = 'editorial-surface p-4 min-[360px]:p-5 md:p-6';
+const cardClass = 'tool-card rounded-overlay bg-surface-muted p-4 min-[360px]:p-5 md:p-6';
 const MAX_IMAGE_FILE_BYTES = 25 * 1024 * 1024;
 // 加载像素上限：超过即拒绝加载。与导出能力一致，保证任何已加载图片都能直接导出
 // （此前加载上限大于导出上限，会出现能预览但导不出的死状态）。

@@ -36,6 +36,16 @@ describe('Watermark — 外壳与初始骨架', () => {
     });
   });
 
+  it('图片、水印设置和预览卡片使用友链同款不透明表面色', () => {
+    renderWatermark();
+    const cards = document.querySelectorAll('.tool-card');
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      expect(card).toHaveClass('bg-surface-muted');
+      expect(card.className).not.toMatch(/bg-surface-muted\//);
+    }
+  });
+
   it('编辑式页头：阅读字体「图片水印」标题，无英文大写眉题', () => {
     renderWatermark();
 

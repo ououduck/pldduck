@@ -55,6 +55,16 @@ describe('CoverGenerator', () => {
     expect(screen.getByRole('tab', { name: '导出' })).toBeInTheDocument();
   });
 
+  it('设置卡片使用友链同款不透明表面色', () => {
+    renderCover();
+    const cards = document.querySelectorAll('.tool-card');
+    expect(cards.length).toBeGreaterThan(0);
+    for (const card of cards) {
+      expect(card).toHaveClass('bg-surface-muted');
+      expect(card.className).not.toMatch(/bg-surface-muted\//);
+    }
+  });
+
   it('页头为阅读字体中文标题，不再有英文大写眉题', () => {
     renderCover();
     const heading = screen.getByRole('heading', { level: 1, name: '封面生成器' });

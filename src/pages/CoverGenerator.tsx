@@ -1376,7 +1376,7 @@ export const CoverGenerator: React.FC = () => {
   const rangeClass = 'h-11 w-full cursor-pointer accent-ink dark:accent-white';
   const colorClass =
     'h-11 w-full cursor-pointer rounded-control border border-zinc-300 bg-paper dark:border-zinc-700 dark:bg-zinc-900';
-  const cardClass = 'editorial-surface overflow-hidden transition-colors';
+  const cardClass = 'tool-card rounded-overlay bg-surface-muted overflow-hidden transition-colors';
   const dashedBtnClass =
     'flex min-h-11 items-center justify-center gap-2 rounded-control border border-dashed border-zinc-400 bg-paper px-4 py-3 text-sm font-semibold text-zinc-700 transition-colors hover:border-ink hover:bg-zinc-100 active:bg-zinc-200 dark:border-zinc-600 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:border-white dark:hover:bg-zinc-800 dark:active:bg-zinc-800';
   const chipClass =
@@ -2945,7 +2945,7 @@ export const CoverGenerator: React.FC = () => {
         </div>
 
         <div id="cover-live-preview" className="order-1 min-w-0 scroll-mt-24 lg:order-2 lg:col-span-2">
-          <div className="editorial-surface min-w-0 p-4 md:p-5 lg:sticky lg:top-24">
+          <div className="tool-card rounded-overlay min-w-0 bg-surface-muted p-4 md:p-5 lg:sticky lg:top-24">
             <div className="mb-4 flex flex-col gap-4 border-b border-zinc-200/70 pb-4 dark:border-zinc-800/80 md:flex-row md:items-start md:justify-between">
               <div>
                 <div className="flex items-center gap-2">

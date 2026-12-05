@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Check, Clipboard, ExternalLink, Search, Sparkles } from 'lucide-react';
+import { Check, Clipboard, ExternalLink, Search } from 'lucide-react';
 import { Seo } from '@/components/Seo';
 import { siteConfig } from '@config/site.config';
 import { copyTextToClipboard } from '@/utils/clipboard';
-import { buildSearchLink, validateSearchQuery } from './searchNudgeLinks';
+import { buildSearchLink, validateSearchQuery, type SearchRoute } from './searchNudgeLinks';
 import { DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, type SearchEngineId } from './searchNudgeEngines';
 
 type Status = { kind: 'error' | 'success'; message: string } | null;
@@ -16,6 +16,7 @@ const toolConfig = siteConfig.searchNudgeTool ?? {
 export const SearchNudge: React.FC = () => {
   const [query, setQuery] = useState('');
   const [engine, setEngine] = useState<SearchEngineId>(DEFAULT_SEARCH_ENGINE);
+  const [route, setRoute] = useState<SearchRoute>('worker');
   const [link, setLink] = useState('');
   const [status, setStatus] = useState<Status>(null);
   const [copied, setCopied] = useState(false);
@@ -28,7 +29,7 @@ export const SearchNudge: React.FC = () => {
       setStatus({ kind: 'error', message: validation });
       return;
     }
-    setLink(buildSearchLink(toolConfig.shortLinkOrigin, toolConfig.shortLinkPrefix, query, engine));
+    setLink(buildSearchLink(toolConfig.shortLinkOrigin, toolConfig.shortLinkPrefix, query, engine, route));
     setCopied(false);
     setStatus({ kind: 'success', message: '链接准备好了，发给 Ta 吧。' });
   };
@@ -48,9 +49,7 @@ export const SearchNudge: React.FC = () => {
     <main className="mx-auto max-w-4xl pb-10 md:pb-16">
       <Seo title="我帮你搜" description="当有人问你 @#%**￥%￥ 的问题时，请用我生成链接发给Ta。" />
       <header className="mb-8 border-b border-line pb-6 md:mb-10 md:pb-8">
-        <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-medium text-content-muted">
-          <Sparkles size={14} aria-hidden="true" /> 互联网礼貌小工具
-        </div>
+        <p className="mb-3 text-xs font-semibold tracking-[0.16em] text-content-muted">搜索链接生成器</p>
         <h1 className="font-sans text-3xl font-bold tracking-tight text-content md:text-5xl">我帮你搜</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-content-muted md:text-base">
           当有人问你 @#%**￥%￥ 的问题时，请用我生成链接发给
@@ -58,7 +57,10 @@ export const SearchNudge: React.FC = () => {
         </p>
       </header>
 
-      <section className="editorial-surface overflow-hidden p-5 md:p-8" aria-labelledby="search-nudge-form-title">
+      <section
+        className="tool-card rounded-overlay overflow-hidden bg-surface-muted p-5 md:p-8"
+        aria-labelledby="search-nudge-form-title"
+      >
         <div className="mb-5 flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-content text-background">
             <Search size={18} />
@@ -85,12 +87,47 @@ export const SearchNudge: React.FC = () => {
             className="editorial-input min-h-28 w-full resize-y"
           />
           <fieldset className="space-y-2">
+            <legend className="mb-2 text-sm font-semibold text-content">跳转线路</legend>
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {[
+                { id: 'worker' as const, label: '本站引导页', detail: '在本站播放搜索动画' },
+                { id: 'lmgtfy' as const, label: 'LMGTFY 线路', detail: '使用参考站的原版动画' },
+              ].map((option) => (
+                <label
+                  key={option.id}
+                  className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-overlay border px-3 transition-colors ${route === option.id ? 'border-content bg-background text-content' : 'border-line text-content-muted hover:bg-background'}`}
+                >
+                  <input
+                    type="radio"
+                    name="search-route"
+                    value={option.id}
+                    aria-label={option.label}
+                    checked={route === option.id}
+                    onChange={() => {
+                      setRoute(option.id);
+                      if (
+                        option.id === 'lmgtfy' &&
+                        SEARCH_ENGINES.find((item) => item.id === engine)?.lmgtfyCode === null
+                      ) {
+                        setEngine(DEFAULT_SEARCH_ENGINE);
+                      }
+                    }}
+                  />
+                  <span className="min-w-0">
+                    <span className="block text-sm font-semibold">{option.label}</span>
+                    <span className="block text-xs text-content-muted">{option.detail}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="space-y-2">
             <legend className="mb-2 text-sm font-semibold text-content">选择搜索引擎</legend>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {SEARCH_ENGINES.map((item) => (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+              {SEARCH_ENGINES.filter((item) => route !== 'lmgtfy' || item.lmgtfyCode !== null).map((item) => (
                 <label
                   key={item.id}
-                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-3 text-sm transition-colors ${engine === item.id ? 'border-content bg-surface-muted font-semibold text-content' : 'border-line text-content-muted hover:bg-surface-muted'}`}
+                  className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-overlay border px-3 text-sm transition-colors ${engine === item.id ? 'border-content bg-background font-semibold text-content' : 'border-line text-content-muted hover:bg-background'}`}
                 >
                   <input
                     type="radio"
@@ -100,6 +137,9 @@ export const SearchNudge: React.FC = () => {
                     checked={engine === item.id}
                     onChange={() => setEngine(item.id)}
                   />
+                  <span className="font-bold" style={{ color: item.color }} aria-hidden="true">
+                    {item.logo}
+                  </span>
                   <span>{item.name}</span>
                 </label>
               ))}
@@ -127,7 +167,7 @@ export const SearchNudge: React.FC = () => {
           </p>
         )}
         {link && (
-          <div className="mt-5 rounded-xl border border-line bg-surface-muted/60 p-4">
+          <div className="tool-card mt-5 rounded-overlay border border-line bg-surface-muted p-4">
             <label htmlFor="search-nudge-link" className="mb-2 block text-xs font-semibold text-content-muted">
               你的专属链接
             </label>
@@ -165,10 +205,10 @@ export const SearchNudge: React.FC = () => {
       <section className="mt-7 grid gap-4 md:grid-cols-3" aria-label="链接体验说明">
         {[
           ['01', '生成分享链接', '引擎和问题直接放进 URL 参数，不请求写入 API，也无需数据库。'],
-          ['02', '专属引导动画', '打开短链后展示所选引擎的搜索框与逐字动画。'],
+          ['02', '专属引导动画', '打开分享链接后播放所选引擎的搜索动画。'],
           ['03', '由 Ta 点击搜索', '动画结束后停在搜索按钮前，只有 Ta 点击按钮才会跳转。'],
         ].map(([number, title, description]) => (
-          <article key={number} className="rounded-xl border border-line p-4">
+          <article key={number} className="tool-card rounded-overlay bg-surface-muted p-4">
             <span className="text-xs font-bold tracking-widest text-content-muted">{number}</span>
             <h2 className="mt-2 font-semibold text-content">{title}</h2>
             <p className="mt-1 text-sm leading-6 text-content-muted">{description}</p>

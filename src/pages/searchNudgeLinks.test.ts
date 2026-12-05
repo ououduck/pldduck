@@ -8,6 +8,21 @@ describe('search nudge parameter links', () => {
     );
   });
 
+  it('generates the official LMGTFY URLs and provider codes', () => {
+    expect(buildSearchLink('https://go.example.com', '/go', '你好', 'google', 'lmgtfy')).toBe(
+      'https://zh.lmgtfy.com/?q=%E4%BD%A0%E5%A5%BD',
+    );
+    expect(buildSearchLink('https://go.example.com', '/go', '你好', 'bing', 'lmgtfy')).toBe(
+      'https://zh.lmgtfy.com/?q=%E4%BD%A0%E5%A5%BD&s=b',
+    );
+    expect(buildSearchLink('https://go.example.com', '/go', '你好', 'duckduckgo', 'lmgtfy')).toBe(
+      'https://zh.lmgtfy.com/?q=%E4%BD%A0%E5%A5%BD&s=d',
+    );
+    expect(buildSearchLink('https://go.example.com', '/go', '你好', 'yahoo', 'lmgtfy')).toBe(
+      'https://zh.lmgtfy.com/?q=%E4%BD%A0%E5%A5%BD&s=y',
+    );
+  });
+
   it('normalizes a slash-only prefix to the root path', () => {
     expect(normalizePathPrefix('///')).toBe('');
     expect(buildSearchLink('https://go.example.com', '///', 'tea', 'google')).toBe(

@@ -8,6 +8,17 @@ describe('search nudge engines', () => {
       ['bing', 'https://www.bing.com/search?q='],
       ['baidu', 'https://www.baidu.com/s?wd='],
       ['duckduckgo', 'https://duckduckgo.com/?q='],
+      ['yahoo', 'https://search.yahoo.com/search?p='],
+    ]);
+  });
+
+  it('maps LMGTFY-supported providers to the official s values', () => {
+    expect(SEARCH_ENGINES.map(({ id, lmgtfyCode }) => [id, lmgtfyCode || null])).toEqual([
+      ['google', null],
+      ['bing', 'b'],
+      ['baidu', null],
+      ['duckduckgo', 'd'],
+      ['yahoo', 'y'],
     ]);
   });
 

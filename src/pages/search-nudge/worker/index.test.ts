@@ -18,6 +18,20 @@ describe('stateless search nudge Worker', () => {
     expect(html).not.toContain('setTimeout(');
   });
 
+  it('renders the selected engine logo and fixed Yahoo search target', async () => {
+    const response = await worker.fetch(
+      new Request('https://worker.example/go?engine=yahoo&q=hello'),
+      makeEnv() as never,
+    );
+    const html = await response.text();
+    expect(response.status).toBe(200);
+    expect(html).toContain('让我帮你用 Yahoo 搜索');
+    expect(html).toContain('style="color:#6001d2" aria-hidden="true">y!</span>');
+    expect(html).toContain('href="https://search.yahoo.com/search?p=hello"');
+    expect(html).toContain('background:#0a0a0a');
+    expect(html).toContain('background:#fafafa');
+  });
+
   it('uses the configured path and requires both engine and query parameters', async () => {
     const response = await worker.fetch(
       new Request('https://worker.example/help/me?engine=bing&q=eggs'),

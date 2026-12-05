@@ -9,13 +9,13 @@
    - 也可以将 Deploy command 的工作目录直接设为本目录，再执行 `npm run deploy`。
 2. 为 Worker 启用 `workers.dev` 子域或绑定自定义域名。
 3. 在 PagesCMS「站点配置 → 我帮你搜链接配置」设置：
-   - **Worker 域名**：当前默认配置为 `https://go.pldduck.com`；需先把此域名配置为 Worker 的自定义域名，或在 PagesCMS 中换成 Worker 的实际 `workers.dev` 地址。
+   - **Worker 域名**：当前配置为 `https://wbns.pldduck.com`；需先把此域名配置为 Worker 自定义域名，或在 PagesCMS 中改用实际 `workers.dev` 地址。
    - **Worker 路径前缀**：与 `wrangler.toml` 中 `SHORT_LINK_PREFIX` 相同，默认 `/go`。
 4. 部署静态前端配置。浏览器会直接生成 `{origin}{prefix}?engine={engine}&q={query}`，不调用 API。
 
 ## 工作方式与限制
 
-- 搜索引擎 ID（`google`、`bing`、`baidu`、`duckduckgo`）和搜索内容直接位于 URL 查询参数中；Worker 验证参数后即时生成对应动画页，不写入数据库。
+- Worker 本站线路支持 Google、Bing、百度、DuckDuckGo 和 Yahoo；访问参数链接后 Worker 验证 `engine` 与 `q`，即时生成对应动画页，不写入数据库。若选择 LMGTFY 线路，前端直接链接到 `zh.lmgtfy.com`：Google 不带 `s`，Bing 为 `s=b`、DuckDuckGo 为 `s=d`、Yahoo 为 `s=y`；该线路使用参考站原版动画。
 - 动画完成后，搜索按钮才启用；页面**不会自动跳转**，收件人必须自行点击按钮前往搜索结果。
 - 这是无状态参数链接，不是随机短码：链接长度随问题长度增加，参数可从浏览器地址栏、历史记录和服务日志中看到，请勿放入敏感内容。
 - Worker 本身只校验参数并渲染页面；链接域名和路径可在 PagesCMS 配置。

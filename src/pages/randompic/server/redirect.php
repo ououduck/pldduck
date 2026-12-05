@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('Pragma: no-cache');
-header('Vary: User-Agent, Sec-CH-UA-Mobile');
 header('X-Content-Type-Options: nosniff');
 
 $method = $_SERVER['REQUEST_METHOD'] ?? '';
@@ -40,21 +39,7 @@ if (
     exit('RandomPIC server configuration is invalid.');
 }
 
-$mode = $route['mode'] ?? 'fixed';
-if ($mode === 'auto') {
-    $mobileHint = trim((string) ($_SERVER['HTTP_SEC_CH_UA_MOBILE'] ?? ''));
-    $userAgent = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
-    // Client Hints is preferred. UA fallback treats phones as mobile while tablets/desktops stay desktop.
-    $isMobile = $mobileHint === '?1'
-        || preg_match('/iPhone|iPod|Windows Phone|IEMobile|Opera Mini|Android.*Mobile|Mobile/i', $userAgent) === 1;
-    $directory = $route[$isMobile ? 'mobile_directory' : 'desktop_directory'] ?? '';
-} elseif ($mode === 'fixed') {
-    $directory = $route['directory'] ?? '';
-} else {
-    http_response_code(500);
-    exit('RandomPIC route mode is invalid.');
-}
-
+$directory = $route['directory'] ?? '';
 if (!is_string($directory) || !preg_match('~^[a-zA-Z0-9_-]+(?:/[a-zA-Z0-9_-]+)*$~', $directory)) {
     http_response_code(500);
     exit('RandomPIC destination path is invalid.');

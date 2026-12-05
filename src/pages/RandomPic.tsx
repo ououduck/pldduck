@@ -7,9 +7,9 @@ type ApiExample = { label: string; href: string; endpoint: string };
 const API_ORIGIN = 'https://randompic.pldduck.com';
 const API_EXAMPLES: ApiExample[] = [
   {
-    label: '随机二次元图（自动识别客户端类型）',
-    href: `${API_ORIGIN}/ecy-h`,
-    endpoint: `${API_ORIGIN}/ecy-`,
+    label: '随机二次元图（电脑）',
+    href: `${API_ORIGIN}/ecy`,
+    endpoint: `${API_ORIGIN}/ecy`,
   },
   { label: '随机二次元图（手机）', href: `${API_ORIGIN}/ecy-v`, endpoint: `${API_ORIGIN}/ecy-v` },
   { label: '随机风景图', href: `${API_ORIGIN}/fj`, endpoint: `${API_ORIGIN}/fj` },

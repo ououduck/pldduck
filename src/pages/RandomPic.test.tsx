@@ -17,23 +17,23 @@ const renderPage = () =>
   );
 
 describe('RandomPic', () => {
-  it('renders the requested title and four API test buttons with unchanged labels', () => {
+  it('shows explicit desktop and mobile APIs without automatic device detection', () => {
     renderPage();
     expect(screen.getByRole('heading', { level: 1, name: 'RandomPIC API' })).toBeInTheDocument();
     expect(screen.getByText('完全免费的随机图API')).toBeInTheDocument();
-    expect(screen.getByText('随机二次元图（自动识别客户端类型）')).toBeInTheDocument();
+    expect(screen.getByText('随机二次元图（电脑）')).toBeInTheDocument();
     expect(screen.getByText('随机二次元图（手机）')).toBeInTheDocument();
     expect(screen.getByText('随机风景图')).toBeInTheDocument();
     expect(screen.getByText('随机原神图')).toBeInTheDocument();
+    expect(screen.queryByText(/自动识别/)).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: '测试' })).toHaveLength(4);
   });
 
-  it('maps the automatic device button to the ecy- endpoint', () => {
+  it('maps the desktop and mobile entries to their fixed endpoints', () => {
     renderPage();
-    expect(screen.getAllByRole('button', { name: '测试' })[0]).toHaveAttribute(
-      'data-api',
-      'https://randompic.pldduck.com/ecy-',
-    );
+    const testButtons = screen.getAllByRole('button', { name: '测试' });
+    expect(testButtons[0]).toHaveAttribute('data-api', 'https://randompic.pldduck.com/ecy');
+    expect(testButtons[1]).toHaveAttribute('data-api', 'https://randompic.pldduck.com/ecy-v');
   });
 
   it('clicking a test button loads its API URL into the image preview', () => {

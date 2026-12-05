@@ -168,13 +168,13 @@ content:
         type: object
         fields:
           - name: shortLinkOrigin
-            label: Worker 域名
-            description: 分享链接使用的 Worker 主域名，例如 https://go.example.com。前端将在此地址上拼接路径，并把搜索引擎和问题写入 URL 参数；独立 Cloudflare Worker 需部署在此域名
+            label: PHP 服务域名
+            description: 托管 server/ PHP 入口的 HTTPS 域名，例如 https://search.example.com。前端会在此域名下拼接配置路径及 engine/q 查询参数
             type: string
             required: true
           - name: shortLinkPrefix
-            label: Worker 路径前缀
-            description: 主域名后面的路径，例如 /go；最终链接形如「主域名 + 路径 + ?engine=...&q=...」，Worker 的 SHORT_LINK_PREFIX 需与之相同
+            label: PHP 路径前缀
+            description: PHP 主机上的入口路径，默认 /go；将 server/ 目录内容部署到 PHP 虚拟主机根目录，.htaccess 会把该路径重写至 index.php
             type: string
             required: true
       - name: social

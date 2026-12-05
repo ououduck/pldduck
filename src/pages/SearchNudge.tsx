@@ -16,7 +16,7 @@ const toolConfig = siteConfig.searchNudgeTool ?? {
 export const SearchNudge: React.FC = () => {
   const [query, setQuery] = useState('');
   const [engine, setEngine] = useState<SearchEngineId>(DEFAULT_SEARCH_ENGINE);
-  const [route, setRoute] = useState<SearchRoute>('worker');
+  const [route, setRoute] = useState<SearchRoute>('php');
   const [link, setLink] = useState('');
   const [status, setStatus] = useState<Status>(null);
   const [copied, setCopied] = useState(false);
@@ -90,7 +90,7 @@ export const SearchNudge: React.FC = () => {
             <legend className="mb-2 text-sm font-semibold text-content">跳转线路</legend>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {[
-                { id: 'worker' as const, label: '本站引导页', detail: '在本站播放搜索动画' },
+                { id: 'php' as const, label: '本站 PHP 引导页', detail: '在本站播放搜索动画' },
                 { id: 'lmgtfy' as const, label: 'LMGTFY 线路', detail: '使用参考站的原版动画' },
               ].map((option) => (
                 <label

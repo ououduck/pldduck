@@ -74,9 +74,9 @@ export interface SiteContent {
 }
 
 export interface SiteSearchNudgeTool {
-  /** Worker 域名 origin；前端将其与路径及 engine/q 参数组合为分享链接。 */
+  /** PHP server 域名 origin；前端将其与路径及 engine/q 参数组合为分享链接。 */
   shortLinkOrigin: string;
-  /** Worker 分享链接入口路径。 */
+  /** PHP server 入口路径，通常为 /go。 */
   shortLinkPrefix: string;
 }
 

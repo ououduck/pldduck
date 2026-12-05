@@ -1,9 +1,0 @@
-name = "pldduck-search-nudge-worker"
-main = "./index.ts"
-compatibility_date = "2026-08-18"
-
-[vars]
-SHORT_LINK_PREFIX = "/go"
-
-[observability]
-enabled = true

@@ -5,14 +5,14 @@ export const normalizePathPrefix = (prefix: string): string => {
   return trimmed ? `/${trimmed}` : '';
 };
 
-export type SearchRoute = 'worker' | 'lmgtfy';
+export type SearchRoute = 'php' | 'lmgtfy';
 
 export const buildSearchLink = (
   origin: string,
   prefix: string,
   query: string,
   engine: SearchEngineId,
-  route: SearchRoute = 'worker',
+  route: SearchRoute = 'php',
 ): string => {
   if (route === 'lmgtfy') {
     const selectedEngine = SEARCH_ENGINES.find((item) => item.id === engine);

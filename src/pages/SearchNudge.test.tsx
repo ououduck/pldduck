@@ -35,6 +35,11 @@ describe('SearchNudge', () => {
     }
   });
 
+  it('defaults the local route to the PHP search page', () => {
+    renderPage();
+    expect(screen.getByRole('radio', { name: '本站 PHP 引导页' })).toBeChecked();
+  });
+
   it('uses the LMGTFY route when selected', async () => {
     renderPage();
     fireEvent.change(screen.getByRole('textbox', { name: '对方想知道什么？' }), { target: { value: '你好' } });

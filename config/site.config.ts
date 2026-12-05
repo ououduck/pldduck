@@ -74,12 +74,10 @@ export interface SiteContent {
 }
 
 export interface SiteSearchNudgeTool {
-  /** 短链主域名，由前端与路径前缀、生成的 slug 拼接。 */
+  /** Worker 域名 origin；前端将其与路径及 engine/q 参数组合为分享链接。 */
   shortLinkOrigin: string;
-  /** 短链部署到独立 Cloudflare Worker 时使用的路由前缀。 */
+  /** Worker 分享链接入口路径。 */
   shortLinkPrefix: string;
-  /** 独立 Cloudflare Worker 创建短链 API，独立于静态前端部署。 */
-  createApiUrl: string;
 }
 
 export interface SiteConfig {

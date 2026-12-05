@@ -1,26 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { buildShortLink, createSlug, normalizePathPrefix, validateSearchQuery } from './searchNudgeLinks';
+import { buildSearchLink, normalizePathPrefix, validateSearchQuery } from './searchNudgeLinks';
 
-describe('search nudge short links', () => {
-  it('joins a configurable origin and prefix with a frontend-generated slug', () => {
-    expect(buildShortLink('https://go.example.com/', '/help/me/', 'ab12cd')).toBe(
-      'https://go.example.com/help/me/ab12cd',
+describe('search nudge parameter links', () => {
+  it('builds a stateless link with engine and query in the URL search parameters', () => {
+    expect(buildSearchLink('https://go.example.com/', '/help/me/', '你好 世界', 'bing')).toBe(
+      'https://go.example.com/help/me?engine=bing&q=%E4%BD%A0%E5%A5%BD+%E4%B8%96%E7%95%8C',
     );
   });
 
-  it('normalizes empty or slash-only prefixes to the root', () => {
+  it('normalizes a slash-only prefix to the root path', () => {
     expect(normalizePathPrefix('///')).toBe('');
-    expect(buildShortLink('https://go.example.com', '', 'ab12cd')).toBe('https://go.example.com/ab12cd');
+    expect(buildSearchLink('https://go.example.com', '///', 'tea', 'google')).toBe(
+      'https://go.example.com/?engine=google&q=tea',
+    );
   });
 
   it('rejects blank searches and caps extremely long input', () => {
     expect(validateSearchQuery('   ')).toBe('请输入想搜索的问题。');
     expect(validateSearchQuery('x'.repeat(301))).toBe('问题不能超过 300 个字符。');
     expect(validateSearchQuery('今天吃什么')).toBeNull();
-  });
-
-  it('creates URL-safe six-character slugs from supplied random values', () => {
-    expect(createSlug(() => 0)).toBe('aaaaaa');
-    expect(createSlug(() => 0.999999)).toBe('999999');
   });
 });

@@ -164,22 +164,17 @@ content:
         description: 'Better Stack 自定义状态页的 HTTPS 地址（如 https://status.pldduck.com），作为侧栏底部「服务状态」入口的跳转目标；构建期可用 VITE_BETTERSTACK_STATUS_PAGE_URL 覆盖。公开配置项，禁止在此填写任何 API Token'
         type: string
       - name: searchNudgeTool
-        label: 我帮你搜短链配置
+        label: 我帮你搜链接配置
         type: object
         fields:
           - name: shortLinkOrigin
-            label: 短链主域名
-            description: 短链接最终访问的主域名，例如 https://go.example.com。前端将它与路径前缀及随机短码拼接；独立 Cloudflare Worker 需部署在此域名并处理该路径
+            label: Worker 域名
+            description: 分享链接使用的 Worker 主域名，例如 https://go.example.com。前端将在此地址上拼接路径，并把搜索引擎和问题写入 URL 参数；独立 Cloudflare Worker 需部署在此域名
             type: string
             required: true
           - name: shortLinkPrefix
-            label: 短链路径前缀
-            description: 主域名后面的路径前缀，例如 /go；最终链接由前端拼成「主域名 + 前缀 + 短码」，Worker 的 SHORT_LINK_PREFIX 需与之相同
-            type: string
-            required: true
-          - name: createApiUrl
-            label: Cloudflare Worker 创建短链 API 地址
-            description: 部署独立 Worker 后填写其完整 HTTPS 地址，通常为 https://<worker>.<account>.workers.dev/api/create
+            label: Worker 路径前缀
+            description: 主域名后面的路径，例如 /go；最终链接形如「主域名 + 路径 + ?engine=...&q=...」，Worker 的 SHORT_LINK_PREFIX 需与之相同
             type: string
             required: true
       - name: social

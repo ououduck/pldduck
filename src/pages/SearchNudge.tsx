@@ -3,7 +3,7 @@ import { Check, Clipboard, ExternalLink, Search, Sparkles } from 'lucide-react';
 import { Seo } from '@/components/Seo';
 import { siteConfig } from '@config/site.config';
 import { copyTextToClipboard } from '@/utils/clipboard';
-import { buildShortLink, createSlug, validateSearchQuery } from './searchNudgeLinks';
+import { buildSearchLink, validateSearchQuery } from './searchNudgeLinks';
 import { DEFAULT_SEARCH_ENGINE, SEARCH_ENGINES, type SearchEngineId } from './searchNudgeEngines';
 
 type Status = { kind: 'error' | 'success'; message: string } | null;
@@ -11,7 +11,6 @@ type Status = { kind: 'error' | 'success'; message: string } | null;
 const toolConfig = siteConfig.searchNudgeTool ?? {
   shortLinkOrigin: siteConfig.url,
   shortLinkPrefix: '/go',
-  createApiUrl: `${siteConfig.url}/api/create`,
 };
 
 export const SearchNudge: React.FC = () => {
@@ -19,36 +18,19 @@ export const SearchNudge: React.FC = () => {
   const [engine, setEngine] = useState<SearchEngineId>(DEFAULT_SEARCH_ENGINE);
   const [link, setLink] = useState('');
   const [status, setStatus] = useState<Status>(null);
-  const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const generate = async (event: React.FormEvent) => {
+  const generate = (event: React.FormEvent) => {
     event.preventDefault();
     const validation = validateSearchQuery(query);
     if (validation) {
+      setLink('');
       setStatus({ kind: 'error', message: validation });
       return;
     }
-    const slug = createSlug();
-    setBusy(true);
-    setStatus(null);
-    setLink('');
-    try {
-      const response = await fetch(toolConfig.createApiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug, query: query.trim(), engine }),
-      });
-      if (!response.ok) throw new Error('短链 Worker 暂时不可用，请稍后重试。');
-      const result = (await response.json()) as { ok?: boolean; error?: string };
-      if (!result.ok) throw new Error(result.error || '链接生成失败，请重试。');
-      setLink(buildShortLink(toolConfig.shortLinkOrigin, toolConfig.shortLinkPrefix, slug));
-      setStatus({ kind: 'success', message: '链接准备好了，发给 Ta 吧。' });
-    } catch (error) {
-      setStatus({ kind: 'error', message: error instanceof Error ? error.message : '链接生成失败，请重试。' });
-    } finally {
-      setBusy(false);
-    }
+    setLink(buildSearchLink(toolConfig.shortLinkOrigin, toolConfig.shortLinkPrefix, query, engine));
+    setCopied(false);
+    setStatus({ kind: 'success', message: '链接准备好了，发给 Ta 吧。' });
   };
 
   const copyLink = async () => {
@@ -72,7 +54,7 @@ export const SearchNudge: React.FC = () => {
         <h1 className="font-sans text-3xl font-bold tracking-tight text-content md:text-5xl">我帮你搜</h1>
         <p className="mt-4 max-w-2xl text-sm leading-7 text-content-muted md:text-base">
           当有人问你 @#%**￥%￥ 的问题时，请用我生成链接发给
-          Ta。选择搜索引擎并生成短链接；对方打开后先看一段搜索引导动画，最后由 Ta 点击搜索按钮前往结果页。
+          Ta。选择搜索引擎并生成分享链接；对方打开后先看一段搜索引导动画，最后由 Ta 点击搜索按钮前往结果页。
         </p>
       </header>
 
@@ -83,9 +65,9 @@ export const SearchNudge: React.FC = () => {
           </span>
           <div>
             <h2 id="search-nudge-form-title" className="font-semibold text-content">
-              Ta 想知道什么？
+              生成搜索链接
             </h2>
-            <p className="mt-0.5 text-xs text-content-muted">写下问题，剩下的交给我。</p>
+            <p className="mt-0.5 text-xs text-content-muted">问题会放在链接参数里；请勿填写敏感信息。</p>
           </div>
         </div>
         <form onSubmit={generate} className="space-y-4">
@@ -125,15 +107,14 @@ export const SearchNudge: React.FC = () => {
           </fieldset>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-content-muted">
-              {query.length}/300 · 短链不包含原问题；问题会存储在短链服务端供打开时查询，请勿填写敏感信息。
+              {query.length}/300 · 问题会写入分享链接参数，链接接收者可见；请勿填写敏感信息。
             </span>
             <button
               type="submit"
-              disabled={busy}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-content px-5 font-semibold text-background transition-transform duration-150 active:scale-[0.97] disabled:cursor-wait disabled:opacity-60"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-content px-5 font-semibold text-background transition-transform duration-150 active:scale-[0.97]"
             >
               <Search size={16} />
-              {busy ? '正在准备…' : '生成链接'}
+              生成链接
             </button>
           </div>
         </form>
@@ -183,7 +164,7 @@ export const SearchNudge: React.FC = () => {
 
       <section className="mt-7 grid gap-4 md:grid-cols-3" aria-label="链接体验说明">
         {[
-          ['01', '生成短链接', '短码由浏览器生成，再与 PagesCMS 配置的主域名和路径前缀拼接。'],
+          ['01', '生成分享链接', '引擎和问题直接放进 URL 参数，不请求写入 API，也无需数据库。'],
           ['02', '专属引导动画', '打开短链后展示所选引擎的搜索框与逐字动画。'],
           ['03', '由 Ta 点击搜索', '动画结束后停在搜索按钮前，只有 Ta 点击按钮才会跳转。'],
         ].map(([number, title, description]) => (

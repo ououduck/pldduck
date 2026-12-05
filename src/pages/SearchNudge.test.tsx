@@ -24,20 +24,17 @@ describe('SearchNudge', () => {
     expect(screen.getByRole('link', { name: /zh\.lmgtfy\.com/ })).toHaveAttribute('href', 'https://zh.lmgtfy.com/');
   });
 
-  it('lets the visitor choose a search engine and submits it with the generated short link', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response('{"ok":true}', { status: 200 }));
+  it('builds a stateless share URL with the selected engine and query without calling an API', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
     renderPage();
     fireEvent.change(screen.getByRole('textbox', { name: '对方想知道什么？' }), { target: { value: '怎样煮鸡蛋' } });
     fireEvent.click(screen.getByRole('radio', { name: /Bing/ }));
     fireEvent.click(screen.getByRole('button', { name: '生成链接' }));
     await waitFor(() => expect(screen.getByLabelText('生成的链接')).toBeInTheDocument());
-    expect(fetchSpy).toHaveBeenCalledWith(
-      'https://www.pldduck.com/api/create',
-      expect.objectContaining({ method: 'POST' }),
+    expect((screen.getByLabelText('生成的链接') as HTMLInputElement).value).toBe(
+      'https://go.pldduck.com/go?engine=bing&q=%E6%80%8E%E6%A0%B7%E7%85%AE%E9%B8%A1%E8%9B%8B',
     );
-    const payload = JSON.parse(String(fetchSpy.mock.calls[0]?.[1]?.body));
-    expect(payload.query).toBe('怎样煮鸡蛋');
-    expect(payload.engine).toBe('bing');
+    expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });
 });

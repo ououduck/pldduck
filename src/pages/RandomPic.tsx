@@ -12,7 +12,6 @@ const API_EXAMPLES: ApiExample[] = [
     endpoint: `${API_ORIGIN}/ecy-h`,
   },
   { label: '随机二次元图（手机）', href: `${API_ORIGIN}/ecy-v`, endpoint: `${API_ORIGIN}/ecy-v` },
-  { label: '随机风景图', href: `${API_ORIGIN}/fj`, endpoint: `${API_ORIGIN}/fj` },
   { label: '随机原神图', href: `${API_ORIGIN}/ys`, endpoint: `${API_ORIGIN}/ys` },
 ];
 

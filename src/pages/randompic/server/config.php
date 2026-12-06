@@ -19,12 +19,6 @@ return [
             'max' => 3306,
             'extension' => 'webp',
         ],
-        'fj' => [
-            'directory' => 'fj',
-            'min' => 1,
-            'max' => 1243,
-            'extension' => 'jpg',
-        ],
         'ys' => [
             'directory' => 'ys',
             'min' => 1,

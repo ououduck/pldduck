@@ -23,10 +23,10 @@ describe('RandomPic', () => {
     expect(screen.getByText('完全免费的随机图API')).toBeInTheDocument();
     expect(screen.getByText('随机二次元图（电脑）')).toBeInTheDocument();
     expect(screen.getByText('随机二次元图（手机）')).toBeInTheDocument();
-    expect(screen.getByText('随机风景图')).toBeInTheDocument();
+    expect(screen.queryByText('随机风景图')).not.toBeInTheDocument();
     expect(screen.getByText('随机原神图')).toBeInTheDocument();
     expect(screen.queryByText(/自动识别/)).not.toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: '测试' })).toHaveLength(4);
+    expect(screen.getAllByRole('button', { name: '测试' })).toHaveLength(3);
   });
 
   it('maps the desktop and mobile entries to their fixed endpoints', () => {
@@ -47,6 +47,6 @@ describe('RandomPic', () => {
     fireEvent.click(testButtons[2]);
     const preview = screen.getByAltText('随机图片预览');
     expect(preview).toBeVisible();
-    expect(preview).toHaveAttribute('src', expect.stringMatching(/^https:\/\/randompic\.pldduck\.com\/fj\?t=\d+$/));
+    expect(preview).toHaveAttribute('src', expect.stringMatching(/^https:\/\/randompic\.pldduck\.com\/ys\?t=\d+$/));
   });
 });

@@ -15,7 +15,7 @@
    「统计自 Vercount」是紧跟标题后的说明；
 5. **写作档案**（`home-writing`）：累计篇数、锚点年份篇数、近 12 个月纯 CSS 柱状图、最早文章日期；
 6. **标签**（`home-tags`）：按文章数降序的前 8 个热门标签（`/posts?tag=`），底部「共 N 个标签」；
-7. **服务状态**（`home-status`）：嵌入 Better Stack 官方深色主题状态徽章 iframe；动态整体状态文字由官方徽章提供。
+7. **服务状态**（`home-status`）：展示四个 Better Stack v3 项目状态徽章，点击跳转 PLDDUCK 状态页。
 
 卡片外观统一走既有 Token：`rounded-overlay bg-surface` + `text-content` / `text-content-muted` / `line`，
 与全站卡片同一套配色（见 [主题系统](theme.md)）。仍**不**承载门户入口、文章/说说/友链等整页内容列表、
@@ -140,7 +140,7 @@
     「访问统计」。卡片内**不再有** `page_pv`（本页阅读量只在文章页）、构建期文章数与累计字数。
     **不得**显示或推算「今日」数据（接口没有该维度）；上报失败时服务层把「加载中」换成「—」，
     不得伪装成 0 或删除卡片。
-13. **服务状态卡**：状态信息只在首页展示。卡片首行是「PLDDUCK 整体状态：」与官方深色主题 iframe；其下是 `PLDDUCK`、`PLDDUCK RandomPIC`、`PLDDUCK DownLoad`、`PLDDUCK IMG` 四个独立 Better Stack badge 卡片，项目名与 monitor ID 见 [服务状态](site-status.md)。独立卡片统一走深色 surface，不使用白色背景；不得在侧栏重复显示状态组件。
+13. **服务状态卡**：状态信息只在首页展示。不显示整体状态 iframe，只显示 `PLDDUCK`、`PLDDUCK RandomPIC`、`PLDDUCK DownLoad`、`PLDDUCK IMG` 四个独立 Better Stack v3 SVG 徽章卡片（统一跳转 `https://status.pldduck.com`），项目名与 monitor ID 见 [服务状态](site-status.md)。独立卡片统一走深色 surface，不使用白色背景；不得在侧栏重复显示状态组件。
 
 ## 常见陷阱
 

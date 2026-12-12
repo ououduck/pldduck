@@ -192,14 +192,12 @@ describe('Home', () => {
     );
   });
 
-  it('服务状态卡显示整体 iframe 与四个独立项目状态徽章', () => {
+  it('服务状态卡只显示四个 v3 项目徽章，均链接到 PLDDUCK 状态页', () => {
     renderHome();
     const widget = screen.getByRole('region', { name: '服务状态' });
-    expect(within(widget).getByRole('heading', { level: 3, name: 'PLDDUCK 整体状态：' })).toBeInTheDocument();
-    expect(within(widget).getByTitle('PLDDUCK 服务状态')).toHaveAttribute(
-      'src',
-      'https://status.pldduck.com/badge?theme=dark',
-    );
+    expect(widget.querySelector('iframe')).toBeNull();
+    expect(within(widget).queryByText(/PLDDUCK 整体状态/)).not.toBeInTheDocument();
+    expect(within(widget).getAllByRole('group')).toHaveLength(4);
 
     const projects = [
       ['PLDDUCK', '33g4l'],
@@ -210,10 +208,10 @@ describe('Home', () => {
     for (const [name, id] of projects) {
       const project = within(widget).getByRole('group', { name });
       const badgeLink = within(project).getByRole('link', { name: 'Better Stack Badge' });
-      expect(badgeLink).toHaveAttribute('href', 'https://incidents.betterstack.com/?utm_source=status_badge');
+      expect(badgeLink).toHaveAttribute('href', 'https://status.pldduck.com');
       expect(within(project).getByRole('img', { name: 'Better Stack Badge' })).toHaveAttribute(
         'src',
-        `https://incidents.betterstack.com/status-badges/v1/monitor/${id}.svg`,
+        `https://incidents.betterstack.com/status-badges/v3/monitor/${id}.svg`,
       );
     }
   });

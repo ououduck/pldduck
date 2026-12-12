@@ -172,13 +172,11 @@ describe('CSP：Cloudflare Web Analytics（边缘自动注入的 beacon）', () 
 describe('CSP：其余第三方源与资源类型', () => {
   it('giscus：script-src 与 frame-src 都放行', () => {
     expect(directive('script-src')).toContain('https://giscus.app');
-    expect(directive('frame-src')).toEqual(
-      expect.arrayContaining(["'self'", 'https://giscus.app', 'https://status.pldduck.com']),
-    );
+    expect(directive('frame-src')).toEqual(expect.arrayContaining(["'self'", 'https://giscus.app']));
   });
 
-  it('官方状态徽章获准嵌入且不放宽到任意第三方源', () => {
-    expect(directive('frame-src')).toContain('https://status.pldduck.com');
+  it('项目状态页仅供跳转，不开放 iframe 或 API 请求', () => {
+    expect(directive('frame-src')).not.toContain('https://status.pldduck.com');
     expect(directive('frame-src')).not.toContain('https:');
     expect(directive('connect-src')).not.toContain('https://status.pldduck.com');
   });

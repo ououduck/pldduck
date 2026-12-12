@@ -280,7 +280,6 @@ describe('Layout', () => {
     renderLayout();
     await user.click(screen.getByRole('button', { name: '打开导航菜单' }));
     const dialog = await screen.findByRole('dialog', { name: '移动端导航菜单' });
-    await waitForNavOpen();
     expect(within(dialog).queryByRole('button', { name: /反馈/ })).not.toBeInTheDocument();
     expect(within(dialog).queryByRole('link', { name: /反馈/ })).not.toBeInTheDocument();
   });

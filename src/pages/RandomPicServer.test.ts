@@ -11,23 +11,25 @@ describe('RandomPIC PHP redirect service', () => {
     const config = readServerFile('config.php');
     expect(config).toContain("'directory' => 'ecy-h'");
     expect(config).toContain("'directory' => 'ecy-v'");
-    expect(config).toContain("'directory' => 'fj'");
+    expect(config).toContain("'directory' => 'ys'");
     expect(config).toContain("'directory' => 'yscos'");
     expect(config).toContain("'directory' => 'jk'");
     expect(config).toContain("'directory' => 'hs'");
     expect(config).toContain("'directory' => 'bs'");
     expect(config).toContain("'min' => 1");
-    for (const maximum of [901, 3306, 1243, 592, 169, 382, 572, 968]) {
+    for (const maximum of [901, 3306, 592, 169, 382, 572, 968]) {
       expect(config).toContain(`'max' => ${maximum}`);
     }
     expect(config).toContain("'extension' => 'webp'");
-    expect(config).toContain("'extension' => 'jpg'");
+    expect(config).not.toContain("'extension' => 'jpg'");
     expect(config).not.toContain("'mode' => 'auto'");
   });
 
   it('provides physical PHP directory entry points and needs no .htaccess', () => {
     expect(existsSync(path.join(serverPath, '.htaccess'))).toBe(false);
-    for (const route of ['ecy-h', 'ecy-v', 'fj', 'ys', 'yscos', 'jk', 'hs', 'bs']) {
+    expect(existsSync(path.join(serverPath, 'fj'))).toBe(false);
+    expect(existsSync(path.join(serverPath, 'ecy'))).toBe(false);
+    for (const route of ['ecy-h', 'ecy-v', 'ys', 'yscos', 'jk', 'hs', 'bs']) {
       const entry = path.join(serverPath, route, 'index.php');
       expect(existsSync(entry)).toBe(true);
       expect(readFileSync(entry, 'utf8')).toContain(`'${route}'`);

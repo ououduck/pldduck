@@ -26,6 +26,11 @@ describe('standalone PHP search page', () => {
     expect(source).toContain("'yahoo'");
   });
 
+  it('does not show an LMGTFY credit line on the PHP search page', () => {
+    const source = readPhpEntry();
+    expect(source).not.toContain('搜索引导由「我帮你搜」生成 · 灵感来自');
+    expect(source).not.toContain('href="https://zh.lmgtfy.com/"');
+  });
   it('keeps custom logos, the dark overlay background and user-driven search', () => {
     const source = readPhpEntry();
     for (const image of [

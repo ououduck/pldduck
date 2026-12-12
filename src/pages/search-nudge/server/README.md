@@ -5,8 +5,8 @@
 ## 部署
 
 1. 将本目录 `server/index.php` 复制为 PHP 虚拟主机文档根目录的 `index.php`（即直接访问 `https://wbns.pldduck.com/?engine=...&q=...`）。主机需支持 PHP 8.1+。
-2. 在 PagesCMS「站点配置 → 我帮你搜链接配置」设置 PHP 服务域名 origin，并将路径前缀设为 `/`。
-3. 发布主站静态前端。LMGTFY 线路仍直接访问 `https://zh.lmgtfy.com/`，不经过本站 PHP。
+2. 在 PagesCMS「站点配置 → 我帮你搜链接配置」设置 PHP 服务域名 origin。
+3. 发布主站静态前端。
 
 ## 功能与约束
 
@@ -16,4 +16,4 @@
 - 查询词位于 URL 中，会出现在浏览器历史及服务器日志，请勿填写敏感信息。
 - 本目录 PHP 只提供本站引导页，不进入 Vite 构建产物；请部署至 PHP 主机。
 
-仓库根目录可运行 `npx vitest run src/pages/searchNudgePhp.test.ts` 检查部署文件契约。本机未安装 PHP CLI，因此未运行 `php -l`。
+本机未安装 PHP CLI，因此未运行 `php -l`。

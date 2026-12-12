@@ -1,32 +1,8 @@
-import { SEARCH_ENGINES, type SearchEngineId } from './searchNudgeEngines';
+import type { SearchEngineId } from './searchNudgeEngines';
 
-export const normalizePathPrefix = (prefix: string): string => {
-  const trimmed = prefix.trim().replace(/^\/+|\/+$/g, '');
-  return trimmed ? `/${trimmed}` : '';
-};
-
-export type SearchRoute = 'php' | 'lmgtfy';
-
-export const buildSearchLink = (
-  origin: string,
-  prefix: string,
-  query: string,
-  engine: SearchEngineId,
-  route: SearchRoute = 'php',
-): string => {
-  if (route === 'lmgtfy') {
-    const selectedEngine = SEARCH_ENGINES.find((item) => item.id === engine);
-    if (!selectedEngine || selectedEngine.lmgtfyCode === null) {
-      throw new Error('此搜索引擎不支持 LMGTFY 线路。');
-    }
-    const url = new URL('https://zh.lmgtfy.com/');
-    url.searchParams.set('q', query.trim());
-    if (selectedEngine.lmgtfyCode) url.searchParams.set('s', selectedEngine.lmgtfyCode);
-    return url.toString();
-  }
-
+export const buildSearchLink = (origin: string, query: string, engine: SearchEngineId): string => {
   const url = new URL(origin);
-  url.pathname = route === 'php' ? '/' : normalizePathPrefix(prefix) || '/';
+  url.pathname = '/';
   url.searchParams.set('engine', engine);
   url.searchParams.set('q', query.trim());
   return url.toString();

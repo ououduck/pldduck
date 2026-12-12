@@ -169,12 +169,7 @@ content:
         fields:
           - name: shortLinkOrigin
             label: PHP 服务域名
-            description: 托管 server/ PHP 入口的 HTTPS 域名，例如 https://search.example.com。前端会在此域名下拼接配置路径及 engine/q 查询参数
-            type: string
-            required: true
-          - name: shortLinkPrefix
-            label: PHP 路径前缀
-            description: PHP 域名根路径，通常填 /；将 server/index.php 部署为该虚拟主机文档根目录的 index.php，不需要 .htaccess
+            description: PHP 主机的 HTTPS 域名 origin，例如 https://search.example.com；生成本站根路径下的参数链接
             type: string
             required: true
       - name: social

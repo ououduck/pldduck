@@ -11,8 +11,7 @@
   "url": "https://www.pldduck.com",
   "statusPageUrl": "https://status.pldduck.com",
   "searchNudgeTool": {
-    "shortLinkOrigin": "https://wbns.pldduck.com",
-    "shortLinkPrefix": "/"
+    "shortLinkOrigin": "https://wbns.pldduck.com"
   },
   "social": {
     "github": "https://github.com/ououduck/",

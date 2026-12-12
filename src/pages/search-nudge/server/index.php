@@ -104,7 +104,6 @@ header('Content-Type: text/html; charset=utf-8');
     .search-button:hover{filter:brightness(.94)}
     .search-button:active{transform:scale(.97)}
     .search-button:focus-visible{outline:3px solid #fafafa;outline-offset:4px}
-    .foot{font-size:12px;margin-top:18px}
     @keyframes type{to{clip-path:inset(0 0 0 0)}}
     @keyframes softType{from{clip-path:inset(0 100% 0 0);filter:blur(2px)}to{clip-path:inset(0 0 0 0);filter:blur(0)}}
     @keyframes slideType{from{clip-path:inset(0 100% 0 0);opacity:0;transform:translateY(8px)}to{clip-path:inset(0 0 0 0);opacity:1;transform:translateY(0)}}
@@ -126,7 +125,6 @@ header('Content-Type: text/html; charset=utf-8');
     </div>
     <div class="progress" aria-hidden="true"></div>
     <a class="search-button" id="search-button" href="<?= $safeTarget ?>" aria-disabled="true" tabindex="-1" aria-label="<?= $buttonLabel ?>"><img class="button-logo" src="<?= $safeLogo ?>" alt="" aria-hidden="true">点击搜索</a>
-    <p class="foot">搜索引导由「我帮你搜」生成 · 灵感来自 <a href="https://zh.lmgtfy.com/">LMGTFY</a></p>
     <noscript><p><a href="<?= $safeTarget ?>">继续前往搜索结果</a></p></noscript>
   </main>
   <script>

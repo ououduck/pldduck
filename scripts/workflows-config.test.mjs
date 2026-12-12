@@ -36,6 +36,27 @@ describe('workflow 清单', () => {
     expect(workflowFiles().length).toBeGreaterThan(5);
   });
 
+  it('step 级 env 必须是映射，禁止空 env 导致 workflow 配置无效', () => {
+    const offenders = [];
+    for (const file of workflowFiles()) {
+      for (const [jobName, job] of Object.entries(readWorkflow(file).jobs ?? {})) {
+        for (const [index, step] of (job.steps ?? []).entries()) {
+          if ('env' in step && (!step.env || typeof step.env !== 'object' || Array.isArray(step.env))) {
+            offenders.push(`${file}: jobs.${jobName}.steps[${index}].env`);
+          }
+        }
+      }
+    }
+    expect(offenders, `step env 必须是非空映射：\n${offenders.join('\n')}`).toEqual([]);
+  });
+
+  it('broken links workflow 只允许手动和定时触发，不应在每次 push 扫描', () => {
+    const triggers = readWorkflow('check-broken-links.yml').on;
+    expect(triggers.workflow_dispatch).toBeTruthy();
+    expect(triggers.schedule).toEqual([{ cron: '0 2 * * 1' }]);
+    expect(triggers).not.toHaveProperty('push');
+  });
+
   it('每个 workflow 都有 name', () => {
     for (const file of workflowFiles()) {
       expect(readWorkflow(file).name, `${file} 缺 name`).toBeTruthy();

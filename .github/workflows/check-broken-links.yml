@@ -53,7 +53,6 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Check broken links in posts
-        env:
         # 默认仅报告（exit 0），发现死链时将分组结果输出到 Actions 日志；如需 CI 红叉可加 --fail。
         # --ignore-hosts=one.dash.cloudflare.com：Cloudflare Dashboard 对非浏览器
         # GET 返回 403（反爬），实为有效链接的误报；新增同类站点用逗号追加。

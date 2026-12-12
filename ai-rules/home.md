@@ -15,7 +15,7 @@
    「统计自 Vercount」是紧跟标题后的说明；
 5. **写作档案**（`home-writing`）：累计篇数、锚点年份篇数、近 12 个月纯 CSS 柱状图、最早文章日期；
 6. **标签**（`home-tags`）：按文章数降序的前 8 个热门标签（`/posts?tag=`），底部「共 N 个标签」；
-7. **服务状态**（`home-status`）：订阅全局 `siteStatusStore`，首帧中性、始终可点击跳转状态页。
+7. **服务状态**（`home-status`）：嵌入 Better Stack 官方深色主题状态徽章 iframe；动态整体状态文字由官方徽章提供。
 
 卡片外观统一走既有 Token：`rounded-overlay bg-surface` + `text-content` / `text-content-muted` / `line`，
 与全站卡片同一套配色（见 [主题系统](theme.md)）。仍**不**承载门户入口、文章/说说/友链等整页内容列表、
@@ -140,9 +140,7 @@
     「访问统计」。卡片内**不再有** `page_pv`（本页阅读量只在文章页）、构建期文章数与累计字数。
     **不得**显示或推算「今日」数据（接口没有该维度）；上报失败时服务层把「加载中」换成「—」，
     不得伪装成 0 或删除卡片。
-13. **服务状态卡**：与 `SiteStatusBadge` 同一语义（见 [服务状态](site-status.md)）—— 首帧中性
-    「服务状态」（`unavailable`）、只在客户端订阅、只有 `operational` 显示绿色、任何失败回退中性、
-    入口始终可点击跳转状态页；只订阅不请求，不得自己起 timer 或加缓存。
+13. **服务状态卡**：使用 Better Stack 官方深色主题 embeddable badge iframe（见 [服务状态](site-status.md)），由官方徽章显示整体实时状态及其文字。本站不得另外轮询、请求 Worker/API 或尝试读取跨域 iframe 文案。
 
 ## 常见陷阱
 

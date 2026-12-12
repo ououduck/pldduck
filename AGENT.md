@@ -15,16 +15,11 @@
   全站搜索 + 联系方式/订阅入口**（头像、名字、`author.bio`、搜索表单、GitHub / 邮箱 / QQ / RSS /
   更新订阅 / 项目仓库），侧栏只保留导航与工具；文章/说说/友链等功能页在同一域下的子路径，
   `/post/<id>` 与旧博客逐字节一致。
-  全站不再渲染页面底部 Footer（版权只保留在侧栏底部），侧栏顺序固定为
-  导航清单 → 服务状态入口 → 版权（版权在最底）。
+  全站不再渲染页面底部 Footer（版权只保留在侧栏底部），侧栏底部使用官方状态徽章，版权在最底。
   全站**深色唯一**：模板固定 `<html class="dark">`，无 ThemeToggle/主题启动脚本/localStorage 主题；
   侧栏「标签」「站内搜索」导航项已分别并入文章列表与顶栏/命令面板。
   旧仓库已改名 `ououduck/D-blog-old` 并封存为迁移跳转页，不再开发。
-- 部署形态：GitHub Actions 构建后由 Cloudflare Workers Static Assets 直出静态产物；同一 Worker
-  还承载 `worker/index.mjs`（入口）与 `worker/status.mjs`（逻辑），只处理 `GET /api/status`
-  （同源代理 Better Stack 状态页）。入口模块只能 `export default { fetch }`，不得导出常量/普通
-  函数（Workers 会当成 handler 并拒绝启动）。静态资源不经过 Worker（`wrangler.jsonc` 的
-  `assets.run_worker_first` 仅匹配 `/api/*`）。
+- 部署形态：GitHub Actions 构建后由 Cloudflare Workers Static Assets 直出静态产物；Worker 入口为 `worker/index.mjs`，静态资源不经过 Worker（`wrangler.jsonc` 的 `assets.run_worker_first` 按需限制）。
 - 沟通语言：与用户使用**中文**交流；git 提交信息使用**中文**。
 - 每完成一个小任务提交一次 git，**只 commit 不 push**（除非用户明确要求推送）。
 - 提交前必须通过：`npm run typecheck`、`eslint`、相关单测；涉及构建逻辑的改动需 `npm run build` 验证。
@@ -44,15 +39,11 @@
 10. **测试**：修复 bug 必须补回归测试；新增逻辑补充单测；测试断言必须有真实行为验证（不得恒真）。
 11. **入口守卫**：Node 脚本（scripts/*.mjs）的 main() 只在作为主模块直接运行时执行（`import.meta.url === pathToFileURL(process.argv[1]).href` 判定），被 import 时不得触发网络/写文件副作用。
 12. **HTML 结构合法**：交互元素遵循内容模型（`<button>` 内不嵌套标题等 flow content；`<ol>` 直接子元素只允许 `<li>`）；弹层关闭态必须移出可访问性树（`visibility: hidden` 或条件渲染，不能只靠 opacity/pointer-events）。
-13. **服务状态接口（Worker `/api/status`）**：
-    - **Token 只进 Secret**：`BETTERSTACK_API_TOKEN` 只能通过 Cloudflare Worker Secret 设置（`npx wrangler secret put BETTERSTACK_API_TOKEN`），不得写入 `wrangler.jsonc`、`.env*`、前端构建变量、响应、日志、缓存键或任何提交物；`BETTERSTACK_STATUS_PAGE_ID` 是非敏感 Worker 变量，写 `wrangler.jsonc` 的 `vars`，本地 `wrangler dev` 用已 gitignore 的 `.dev.vars` 覆盖。
-    - **前端兜底优先**：`SiteStatusBadge` 首帧固定渲染中性「服务状态」（`unavailable`），只在客户端 effect 中订阅（`siteStatusStore` 统一请求）；只有上游明确返回四种真实状态才更新，**只有 `operational` 显示绿色**。任何失败（未知值/缺字段/非 2xx、含 1027/429、超时、网络断开、坏 JSON）都回退 `unavailable`，**不得伪装成 operational**，也不得隐藏或禁用入口——它始终可点击跳转状态页。
-    - **缓存与超时固定**：Worker 成功结果写 Cache API 60 秒、上游 5 秒超时且**不重试**、**失败不写缓存**；前端每 60 秒轮询（仅 `siteStatusStore` 一份 timer）、8 秒超时、不重试、不做结果缓存。静态资源不得进 Worker（`run_worker_first` 只允许 `/api/*`）。
-    - 改这条链路必须同步 `ai-rules/site-status.md`，并跑 `worker/index.test.mjs`、`src/services/siteStatus.test.ts`、`src/services/siteStatusStore.test.ts`、`src/components/SiteStatusBadge.test.tsx`、`src/components/WorkersLimitToast.test.tsx`。
+13. **服务状态展示**：使用 Better Stack 官方深色主题徽章 iframe（`https://status.pldduck.com/badge?theme=dark`），状态文字由官方动态提供，跨域内容不可读取或改写。不得恢复 `/api/status` 自建代理、浏览器轮询/store、Workers 限额 toast 或 statusPageUrl/VITE 配置字段；细则见 `ai-rules/site-status.md`。
 14. **首页与全站外壳**：
     - 首页以站主身份为主（头像、名字、`author.bio` 介绍），另含全站搜索表单、联系方式/订阅入口（GitHub / 邮箱 / QQ / RSS / 更新订阅 / 项目仓库）与「看看文章」CTA（桌面卡片 + 最新两篇标题；移动端 pill）。**不得**恢复门户入口、内容列表、开源项目、关于本站、技术栈、订阅卡或状态标签；CTA 最多两篇标题、不是文章列表。门户配置（`config/portal.config.json` / `siteConfig.portal`）已于 2026-11 移除，详见 `ai-rules/home.md`。
-    - 全站**不再渲染页面底部 Footer**（`Layout` 无 `Footer` 组件，页面中不得出现 `contentinfo`）；版权只在侧栏底部 `SidebarFooter`，顺序固定为 导航清单 → 服务状态入口 → 版权（版权在最底）；`fillHeight` 下只有中间导航清单滚动，状态入口与版权固定在底部。侧栏分组只有 主页 / 栏目 / 工具（「订阅与联系」已删除，联系方式与订阅入口统一在首页；「标签」「站内搜索」导航项也已删除，标签筛选在文章列表、搜索在顶栏/命令面板）。
-    - **Workers 上限提示**：状态请求返回 HTTP 1027/429 时，由全站唯一 store（`src/services/siteStatusStore.ts`）触发一次顶部提示，文案逐字「今日 Workers 请求次数达到上限，部分功能受限」，3 秒自动收回，**每标签页 10 分钟最多一次**；`WorkersLimitToast` 只订阅、不请求、不缓存，不得改成逐组件轮询，也不得增加关闭按钮或持续动画。
+    - 全站**不再渲染页面底部 Footer**（`Layout` 无 `Footer` 组件，页面中不得出现 `contentinfo`）；版权只在侧栏底部 `SidebarFooter`，版权固定在底部，导航清单滚动。侧栏分组只有 主页 / 栏目 / 工具（「订阅与联系」已删除，联系方式与订阅入口统一在首页；「标签」「站内搜索」导航项也已删除，标签筛选在文章列表、搜索在顶栏/命令面板）。状态展示使用官方 iframe，详见 `ai-rules/site-status.md`。
+
     - **首页小部件布局**：首页是站主身份 + 全站搜索 + 联系方式/订阅 + 访问统计 + 内容小部件的
       **小部件（Bento）网格**，卡片顺序固定为 名片卡 → 联系方式 → 推荐阅读 → 访问统计 → 写作档案 →
       标签 → 服务状态（名片卡内名字是唯一 `h1`，其余卡片标题用 `h2`）。桌面 ≥1280px 12 列 /
@@ -76,9 +67,7 @@
 ## 四、目录约定
 
 - `src/` 前端源码（components/pages/hooks/services/utils/ssr）；
-- `worker/` Cloudflare Worker 运行时：`index.mjs` 是入口（只允许 `export default { fetch }`），
-  `status.mjs` 放 `/api/status` 同源代理的全部逻辑与可测试具名导出；静态资源仍由 `dist/` 直出、
-  不在 Worker 里转发；不要在此目录写前端组件或扩大 Worker 的路由面；
+- `worker/` Cloudflare Workers 运行时：`index.mjs` 是入口（只允许 `export default { fetch }`）；静态资源仍由 `dist/` 直出，不在 Worker 里转发；不要在此目录写前端组件或扩大 Worker 的路由面；
 - `scripts/` 构建与自动化脚本（Node ESM），共享库在 `scripts/lib/`；
 - `ai-rules/` 功能规则集（见第一节）；
 - `config/` 构建配置与站点配置（`site.config.json`、`comments.config.json`、友链黑名单 `friend-blacklist.json`）；
@@ -96,7 +85,7 @@
 - [ ] 相关单测通过（全量 `npm test` 不回归）
 - [ ] 构建相关改动已 `npm run build` 验证
 - [ ] Worker / `wrangler.jsonc` 改动已用 `npx --yes wrangler@4.123.0 deploy --dry-run` 做配置校验（不实际部署）
-- [ ] 服务状态链路改动已跑 `npx vitest run worker/index.test.mjs src/services/siteStatus.test.ts src/services/siteStatusStore.test.ts src/services/siteStatusStore.ssr.test.ts src/components/SiteStatusBadge.test.tsx src/components/WorkersLimitToast.test.tsx`
+- [ ] 服务状态 UI 改动已跑首页/侧栏对应测试；官方 iframe 本身不做自建轮询测试
 - [ ] 首页 / 侧栏 / Footer 改动已跑 `npx vitest run src/pages/Home.test.tsx src/services/homeStats.test.ts src/components/Layout.test.tsx`
 - [ ] 友链相关改动已跑 `npx vitest run scripts/lib/friend-form-core.test.mjs scripts/lib/friend-backlink.test.mjs scripts/lib/friend-blacklist.test.mjs scripts/lib/render-html.test.mjs scripts/lib/friend-backlink-audit-core.test.mjs scripts/workflows-config.test.mjs scripts/pagescms-config.test.mjs`
 - [ ] 说说改动已跑 `npx vitest run src/utils/shuoshuo.test.ts src/pages/ShuoShuo.test.tsx scripts/routes-consistency.test.mjs`，并 `npm run build` 确认分页 HTML 数量正确（SSG 汇总的 `shuoshuo=N`，N = 总页数 - 1）

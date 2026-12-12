@@ -36,7 +36,7 @@
 
 11. **全站无页面底部 Footer，版权只在侧栏**：`Layout` 不再渲染 `Footer` 组件，页面中不得出现 `contentinfo`（`Layout.test` 有断言）；版权只保留在侧栏底部的 `SidebarFooter`（桌面侧栏与移动抽屉共用），文案固定为 `footerText · author.name`。不显示备案号（2026-10 用户决定「不用显示备案号了」）：`siteConfig.beian` 类型、`SiteBeian` 接口、`.pages.yml` 的「备案信息」字段组与两处渲染代码已整体删除，**不要恢复成条件渲染或再加回配置键** —— 此前它先是必填导致 CMS 删块后全站渲染崩掉，再是可选变成一处没人看的死配置。备案号本身记在这里：湘ICP备2025101669号。
 
-12. **侧栏底部顺序固定：服务状态入口在版权之上**：`SiteSidebarBody` 在导航清单之后先渲染 `SiteStatusBadge`、再渲染 `SidebarFooter`（桌面侧栏与移动抽屉共用同一份内容体）。服务状态入口复用既有导航行的 `nav-item` / `nav-item-label` / `sidebar-icon` 类与既有「静置态 `opacity: 0` + `pointer-events: none`」淡出机制（**不得**改用 `display:none` 或卸载 DOM），首帧固定中性兜底「服务状态」，API 失败也不隐藏、不禁用，始终可点击跳转公开状态页。**不得**把它并入 `siteNav.ts` 的 `navGroups`（它是外链入口而非路由页，混入会污染激活判定与顶栏页名解析），**不得**为它新增折叠按钮、localStorage 或旁路展开逻辑；移动抽屉内必须沿用 `onExternalClick` / `interactionDisabled` 语义，不破坏关闭动画与右滑呼出/左滑关闭手势。**布局上必须用 `fillHeight` 让内容体撑满容器**：品牌头、状态入口与版权固定，只有中间导航清单 `overflow-y: auto` 滚动（移动抽屉同样开启，`mobile-nav-scroll` 保留底部内边距）—— 900px 高的笔电与手机上，导航清单再长也不能把状态入口或版权推到视口外；**不得**退回「整个侧栏一起滚动」的旧结构，也**不得**把版权挪回页面底部。详细约束见 [服务状态组件](site-status.md)。
+12. **侧栏状态展示**：侧栏状态区域使用 Better Stack 官方 embeddable badge iframe（深色主题），由徽章自身提供动态整体状态文字；跨域 iframe 文案不可由本站改写。不得恢复自建 Worker 检测、客户端轮询或状态 URL 配置。侧栏其余布局与版权顺序规则继续适用：内容体使用 `fillHeight`，只有中间导航清单滚动，版权固定在底部。详细约束见 [服务状态](site-status.md)。
 
 13. **顶栏视觉轻量化**：保留 `.site-navbar` 类名与高度量级（`min-h-14 sm:min-h-16`）—— `--article-heading-offset` 由 Layout 实测该元素高度得出，文章目录/胶囊导航/工具栏都依赖这个偏移；**不得**删类名或改高度而不复核这些消费方。页名是轻量文字（13px `font-medium`、`text-content-muted`），**不得**加 `uppercase` / 大字距 / 大字重（中文加字距只会显碎）。搜索是 ghost 按钮（`topbar-ghost-button`，44×44 点击区、透明底、hover `surface-muted`），外观由 `src/index.css` 的 `.site-navbar` 规则统一；**没有主题切换按钮**（全站深色唯一），背景 `bg-surface`、边框 `border-line`、文字走 Token，**不得**在组件里再写一套 `dark:` 边框/底色。
 
@@ -51,8 +51,7 @@
 - 顶栏必须保留 `.site-navbar` 类名：`--article-heading-offset` 由它测量，文章目录/胶囊导航/工具栏依赖该偏移；
 - 底部贴边浮层（Cookie 条等）在 lg 需用 `lg:left-[var(--sidebar-active-width)]` 让开侧栏；该变量恒等于**图标条宽度**，hover 展开是浮层、不改它 —— 别把它改成 `--sidebar-width`，否则正文与浮层会一起被推走；
 - z-index 体系（z-nav/z-sidebar/z-modal/z-floating 等）由 tailwind 配置定义，改动需全局评估遮挡关系。侧栏浮层用 `z-sidebar`(60)：高于 `z-nav`(50) 与 `main`（relative 且 DOM 靠后，同层会被它盖住），低于 `z-popover`(70) 及以后；
-- 侧栏底部状态入口是「常驻外链」，不是导航项：改动时别改它的行高/图标槽（28px）与 `nav-item-label` 类，否则收起态文字不随既有淡出机制消失、展开时行高跳动；也别让它参与 `isNavItemActive` / `resolveNavLabel` 的判定。
-- 全局 Footer 已删除：不要在 `Layout.tsx` 里恢复 `<footer>` / `Footer` 组件或页面级版权，`Layout.test` 断言全局 `contentinfo` 不存在；版权只在侧栏底部，顺序固定为 状态入口 → 版权。把顺序反过来（版权在状态入口之上）同样算回归。
+- 侧栏状态区域由官方 Better Stack iframe 徽章提供动态状态文字，不参与导航激活或页名解析；不得恢复自建检测/轮询。版权仍在侧栏底部，布局顺序与滚动约束见规则 12。
 - 改顶栏高度量级（`min-h-14 sm:min-h-16`）却没复核 `--article-heading-offset`：文章目录跳转/激活判定/原生锚点会整体偏掉，`site-navbar` 类名本身也不能删。
 - 把 ghost 按钮改成带边框/实底按钮，或在 `SiteTopBar` 里再写一套 `dark:` 外观：`.site-navbar .topbar-ghost-button` 的 Token 规则会与组件类打架，两套颜色轮流赢。
 - 恢复 ThemeToggle / 主题切换命令 / `dblog:toggle-theme`：全站深色唯一，`<html class="dark">` 由模板固定，恢复主题入口会重新引入浅色分支与首帧闪烁。

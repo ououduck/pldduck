@@ -184,11 +184,8 @@
   }
 }
 
-/* 导航行（含侧栏底部的服务状态入口）：静态用次要文字色、hover 用 surface-muted 弱底，
-   让桌面侧栏、移动抽屉、导航项与服务状态入口始终同一套配色。
-   服务状态入口在 SiteStatusBadge 里自带一份 IDLE_ROW_CLASS（不属本次改动范围），
-   只有全局规则能让两处外观保持一致；:not([aria-current='page']) 排除激活行，
-   避免盖掉它的墨色实底。 */
+/* 侧栏导航行使用统一 Token：静态用次要文字色、hover 用 surface-muted 弱底。
+   :not([aria-current='page']) 排除激活行，避免盖掉它的墨色实底。 */
 
 .nav-item:not([aria-current='page']) {
   color: var(--color-text-secondary);

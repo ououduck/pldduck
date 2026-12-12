@@ -10,7 +10,7 @@ import { assetUrl } from '@/utils/siteUrl';
 import { siteConfig } from '@config/site.config';
 import { preloadPage } from '@/utils/preload';
 import { isNavItemActive, navGroups } from './siteNav';
-import { SiteStatusBadge } from './SiteStatusBadge';
+import { OfficialStatusBadge } from './OfficialStatusBadge';
 
 /**
  * 激活行：墨色实底（浅色深底浅字、深色浅底深字，由语义 Token 自动反转）。
@@ -237,10 +237,7 @@ export const SiteSidebarBody: React.FC<SiteSidebarBodyProps> = ({ onClose, fillH
     <div className="shrink-0">
       {/* 服务状态入口：始终渲染（API 失败也保留中性兜底），位于版权之上 */}
       <div className="mt-3">
-        <SiteStatusBadge
-          onExternalClick={navProps.onExternalClick}
-          interactionDisabled={navProps.interactionDisabled}
-        />
+        <OfficialStatusBadge />
       </div>
 
       <SidebarFooter />

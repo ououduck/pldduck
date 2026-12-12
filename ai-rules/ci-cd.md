@@ -41,27 +41,19 @@ GitHub Actions 自动化（共 10 个 workflow）：CI（push/PR 门禁）、手
     - 两道共同：文件名不由正文派生、单次只改一个文件、sha 乐观锁、只扩 permissions 的声明范围。
       job 级 permissions 只能收窄不能扩权，故 workflow 级必须声明到实际最大值
       （后人「优化」成 read 会静默失去写入能力）。
-13. **部署形态固定为 Worker + Static Assets**：`wrangler.jsonc` 必须保持 `main: ./worker/index.mjs`、
-    `assets.directory: ./dist`，且 `assets.run_worker_first` 只匹配 `/api/*` —— 静态资源继续由 Static
-    Assets 直出（不消耗 Worker 请求、平台额度耗尽时页面仍可用），**不得**改成 `true` 或把全站路由进
-    Worker。入口 `worker/index.mjs` 只能 `export default { fetch }`，业务逻辑与可测试具名导出放
-    `worker/status.mjs`（具名导出写进入口会让 Workers 启动失败）。凭据与变量分离：
-    `BETTERSTACK_API_TOKEN` 只能是 Cloudflare Worker Secret（一次性执行
-    `npx wrangler secret put BETTERSTACK_API_TOKEN`，**不是 GitHub Secret**，CI 不读取也不需要）；
-    `BETTERSTACK_STATUS_PAGE_ID` 写 `wrangler.jsonc` 的 `vars`（非敏感）。wrangler 精确版本固定为
-    `4.123.0`（见 `deploy.yml`，不得改成浮动 tag）；`compatibility_date` 必须与固定版本内置 workerd
-    支持上限对齐（当前 `2026-08-18`），否则本地 `wrangler dev` 无法启动，升级 wrangler 时一并评估。
+13. **部署形态固定为 Worker + Static Assets**：`wrangler.jsonc` 保持 `main: ./worker/index.mjs`、
+    `assets.directory: ./dist`；静态资源由 Static Assets 直出，不得把全站路由额外转发进 Worker。
+    Worker 入口 `worker/index.mjs` 只保留平台要求的默认 fetch handler，不在入口模块导出具名业务函数。
+    状态展示由 Better Stack 官方 iframe 提供，不需要 Worker 状态代理、Better Stack Secret 或状态页 ID 配置。
+    wrangler 精确版本固定为 `4.123.0`（见 `deploy.yml`，不得改成浮动 tag）；`compatibility_date`
+    必须与固定版本内置 workerd 支持上限对齐（当前 `2026-08-18`），否则本地 `wrangler dev` 无法启动，升级 wrangler 时一并评估。
 
 ## 常见陷阱
 
 - `.pages.yml` 动作的 `workflow` 必须与 `.github/workflows/` 中的文件名一致；工作流 `name:` 便于 GitHub Actions 页面识别，改名时同步更新文档与测试。
 - concurrency group 名跨 workflow 同值时互相串行（评论双过滤器的既有行为）。
 - **GITHUB_TOKEN 的 push 不触发其他 workflow**（GitHub 防自循环）：机器人提交文件后 CI 不会自动运行，因此写入前必须完成内容校验；需要部署时由写入方显式 `workflow_dispatch` 调用 `deploy.yml`（需 `actions: write`）。
-- 部署目标别再退回「只配静态资产」：当前是 Worker + Static Assets，`worker/index.mjs`
-  只处理 `/api/*`；`run_worker_first` 一旦放宽，静态资源会开始消耗 Worker 请求额度，平台限流
-  （1027）时整站受影响。状态接口失败时由前端兜底为中性「服务状态」，不得把它当作部署失败。
-- `BETTERSTACK_API_TOKEN` 不是 GitHub Secret：写进仓库 Secrets 不会被 Worker 读取（Worker 只读
-  自身 Secret），而 `npx wrangler secret put` 设置的 Worker Secret 也不需要进 CI。
+- 部署目标保持 Worker + Static Assets：`worker/index.mjs` 只为旧 `/api/*` 路径返回 404 退役响应；`assets.run_worker_first` 只匹配 `/api/*`，静态资源由 Static Assets 直出。服务状态已改由官方 iframe 提供，不存在前端轮询或接口故障兜底。
 
 ## 破例条款
 

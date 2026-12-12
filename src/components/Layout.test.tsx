@@ -21,15 +21,6 @@ vi.mock('@/services/vercount', () => ({
   fillVercountSpans: vi.fn(),
   VERCUNT_PENDING_TEXT: '加载中',
 }));
-// 服务状态轮询已收敛到全局 store：侧栏状态入口与 Workers 上限提示都只订阅
-// siteStatusStore，mock 掉订阅接口即可避免 jsdom 里发起真实请求。
-// 状态文案/图标与弹窗行为的断言分别由 SiteStatusBadge.test.tsx /
-// WorkersLimitToast.test.tsx 覆盖。
-vi.mock('@/services/siteStatusStore', () => ({
-  subscribeSiteStatus: vi.fn(() => () => {}),
-  subscribeWorkersLimit: vi.fn(() => () => {}),
-}));
-
 // 路由探针：MemoryRouter 不更新 window.location，断言跳转必须经
 // useLocation 读取（否则「跳转到搜索页」的断言恒真、无回归保护）。
 let probePathname = '';
@@ -137,14 +128,15 @@ describe('Layout', () => {
     expect(nav.queryByRole('link', { name: /^更新订阅/ })).not.toBeInTheDocument();
   });
 
-  it('侧栏最底部常驻服务状态入口（外链 Better Stack 状态页）', () => {
+  it('侧栏直接嵌入 Better Stack 官方深色徽章', () => {
     renderLayout();
-    const link = within(sidebar()).getByRole('link', { name: /服务状态/ });
-    expect(link).toHaveAttribute('href', 'https://status.pldduck.com');
-    expect(link).toHaveAttribute('target', '_blank');
-    expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-    // API 未返回时保持中性兜底文案，不隐藏入口。
-    expect(link).toHaveAttribute('data-status', 'unavailable');
+    const badge = within(sidebar()).getByTitle('PLDDUCK 服务状态');
+    expect(badge.tagName).toBe('IFRAME');
+    expect(badge).toHaveAttribute('src', 'https://status.pldduck.com/badge?theme=dark');
+    expect(badge).toHaveAttribute('width', '250');
+    expect(badge).toHaveAttribute('height', '30');
+    expect(badge.style.colorScheme).toBe('normal');
+    expect(within(sidebar()).queryByText('服务状态')).not.toBeInTheDocument();
   });
 
   it('移动端抽屉同样含「开往」入口', async () => {
@@ -153,6 +145,9 @@ describe('Layout', () => {
     await user.click(screen.getByRole('button', { name: '打开导航菜单' }));
     await screen.findByRole('dialog', { name: '移动端导航菜单' });
     await waitForNavOpen();
+    expect(
+      within(screen.getByRole('dialog', { name: '移动端导航菜单' })).getByTitle('PLDDUCK 服务状态'),
+    ).toHaveAttribute('src', 'https://status.pldduck.com/badge?theme=dark');
     // 面板打开后共两处：桌面侧栏常驻一处 + 抽屉一处（jsdom 不应用 CSS 显隐）。
     const links = screen.getAllByRole('link', { name: /开往/ });
     expect(links).toHaveLength(2);
@@ -298,10 +293,10 @@ describe('Layout', () => {
   it('侧栏底部顺序：服务状态入口在版权信息之上（版权在最底）', () => {
     renderLayout();
     const rail = sidebar();
-    const statusLink = within(rail).getByRole('link', { name: /服务状态/ });
+    const statusBadge = within(rail).getByTitle('PLDDUCK 服务状态');
     // 侧栏版权行（「©… · 作者」）仍在，且排在服务状态入口之后。
     const copyright = within(rail).getByText(/©/);
-    expect(statusLink.compareDocumentPosition(copyright) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(statusBadge.compareDocumentPosition(copyright) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('桌面侧栏不再有折叠按钮：静置图标条 + hover/聚焦展开全由 CSS 驱动', () => {

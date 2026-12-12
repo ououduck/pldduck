@@ -50,7 +50,7 @@
 | 样式与动效 | Tailwind CSS、PostCSS、Framer Motion、View Transitions |
 | 内容 | react-markdown、remark-gfm/math、rehype-highlight/katex、gray-matter、sharp |
 | 安全 | DOMPurify（富文本净化）、undici（逐 IP SSRF 防护） |
-| 部署 | Cloudflare Workers Static Assets + 小型 Worker（仅 `/api/status` 同源代理） |
+| 部署 | Cloudflare Workers Static Assets：静态产物由 Assets 直接提供；保留 Worker 入口但不再提供状态代理 |
 
 ## 快速开始
 
@@ -64,8 +64,7 @@ cp .env.example .env        # 可选；Windows 用 copy
 npm run dev                 # http://localhost:3000
 ```
 
-常用环境变量：`VITE_SITE_URL`（影响 canonical / OG / RSS / Sitemap）、`VITE_BASE_PATH`（子路径部署）、
-`VITE_BETTERSTACK_STATUS_PAGE_URL`（覆盖状态页地址）、`GITHUB_TOKEN`（**仅**用于构建期拉取文章评论数，
+常用环境变量：`VITE_SITE_URL`（影响 canonical / OG / RSS / Sitemap）、`VITE_BASE_PATH`（子路径部署）、`GITHUB_TOKEN`（**仅**用于构建期拉取文章评论数，
 `scripts/fetch-giscus-comments.mjs`；未设置时文章卡片不展示评论数，其余页面完全不受影响）。
 
 > 站点内容全部来自仓库内文件（`posts/`、`shuoshuo/`、`friends/`），构建结果可复现 ——
@@ -90,7 +89,7 @@ pldduck/
 ├── generated/         # 构建产物：posts.json / shuoshuo.json / friends.json / 搜索索引等
 ├── public/            # 静态资源、sw.js、离线页、生成的 feed / sitemap
 ├── scripts/           # 构建与自动化脚本，lib/ 为共享的安全、抓取与日志模块
-├── worker/            # Cloudflare Worker：入口 + /api/status 逻辑
+├── worker/            # Cloudflare Worker 入口（静态产物由 Workers Static Assets 提供）
 ├── src/               # 页面、组件、services、hooks、utils、SSR 路由数据
 ├── ai-rules/          # 各模块约束清单（改动前必读）
 ├── .pages.yml         # Pages CMS 集合、字段与动作按钮
@@ -103,17 +102,11 @@ pldduck/
 
 | 文件 | 内容 | Pages CMS 集合 |
 | --- | --- | --- |
-| `config/site.config.json` | 标题、SEO、logo、社交、作者、分区开关、状态页地址 | 站点配置 |
+| `config/site.config.json` | 标题、SEO、logo、社交、作者、分区开关 | 站点配置 |
 | `config/comments.config.json` | Giscus 评论（仅文章评论区） | 评论 |
 | `config/friend-blacklist.json` | 友链黑名单（支持 `*.example.com` 泛域名） | 友链黑名单 |
 | `shuoshuo/*.md` | 说说明文（`id` / `date` / `images` 九宫格图片） | 说说 |
 | `friends/*.json` | 友链条目（名称、地址、头像、简介、失联开关） | 友链 |
-
-两份站点配置在加载时合并为同一个 `siteConfig`，消费方无需感知拆分。
-
-**服务状态三处配置分离**：公开跳转地址 `statusPageUrl`（站点配置）｜ Worker 变量
-`BETTERSTACK_STATUS_PAGE_ID`（`wrangler.jsonc`）｜ Worker Secret `BETTERSTACK_API_TOKEN`
-（`npx wrangler secret put`，绝不进仓库）。细节见 [ai-rules/site-status.md](ai-rules/site-status.md)。
 
 ## 构建与部署
 
@@ -130,7 +123,7 @@ npm ci && npm run build
 npx --yes wrangler@4.123.0 deploy
 ```
 
-GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`AKISMET_API_KEY`。`BETTERSTACK_API_TOKEN` 是 Cloudflare Worker Secret，不配在 GitHub。
+GitHub Secrets：`CLOUDFLARE_API_TOKEN`、`CLOUDFLARE_ACCOUNT_ID`、`AKISMET_API_KEY`。
 
 ## 友情链接
 

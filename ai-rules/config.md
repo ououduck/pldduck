@@ -11,7 +11,7 @@
 - `config/routes.mjs`（路由清单唯一数据源，见 [routes-single-source.md](routes-single-source.md)）
 - `config/tsconfig.json` / `tailwind.config.js` / `postcss.config.js`
 - `vite.config.ts` / `vite.ssr.config.ts` / `vitest.config.ts`
-- `wrangler.jsonc`（Worker 入口、Static Assets、`vars.BETTERSTACK_STATUS_PAGE_ID`）
+- `wrangler.jsonc`（Worker 入口、Static Assets）
 - `.env.example`（环境变量文档）
 
 ## 修改规则（必须遵守）
@@ -35,17 +35,6 @@
    只有首页用 `siteConfig.seoHomeTitle` 逐字覆盖，不参与拼接。JSON-LD 的 `name` 与 SSG
    直出的 `<title>` 必须走同一格式（`scripts/ssg.mjs` / 各页 structuredData）。改站点名或分隔符
    要同时预期全站直出 HTML（首页、静态页与全部文章详情页）的 title 变化，`npm run audit:seo` 是门禁。
-9. **`statusPageUrl` 与状态页三处配置分离**：站点配置里的 `statusPageUrl`（`config/site.config.json`，
-   PagesCMS「站点配置」集合）只是**公开**的 Better Stack 自定义状态页地址，必须与 Worker 的凭据分开：
-   - 前端跳转地址：`statusPageUrl`（当前为站长提供的实际自定义域
-     `https://status.pldduck.com`）；构建期可用公开变量 `VITE_BETTERSTACK_STATUS_PAGE_URL` 覆盖，
-     两者都只接受 https 绝对地址，非法值由前端统一回退（见 [site-status.md](site-status.md)）。
-   - Worker 变量：`BETTERSTACK_STATUS_PAGE_ID` 写在 `wrangler.jsonc` 的 `vars`（非敏感），留空时
-     接口返回 unavailable；本地 `wrangler dev` 用已 gitignore 的 `.dev.vars` 覆盖。
-   - Worker Secret：`BETTERSTACK_API_TOKEN` **只能**通过 `npx wrangler secret put` 设置，禁止写入
-     `site.config.json`、`.env*`、`VITE_*` 变量、`wrangler.jsonc` 或任何提交物。
-     `.pages.yml` 的 `siteConfig` 集合必须声明 `statusPageUrl` 字段（缺字段时 CMS 保存会静默丢键，
-     `scripts/pagescms-config.test.mjs` 会红）；这三个位置的关系必须与 `.env.example` 的说明保持一致。
 
 ## 常见陷阱
 
@@ -54,7 +43,6 @@
 - 站点配置的读者是**两份加载器**（构建侧 mjs + 运行侧 TS），两侧合并逻辑必须同步修改，否则 CI 产物与页面运行时配置不一致；
 - site.config.json 的 author/social、comments.config.json 的 `comments`（`repo` / `repoId` / `category` / `categoryId` / `origin` / `strict`）等嵌套结构被多处消费，增删字段需全局检索消费方；`comments.category` 同时被构建期评论数抓取（`scripts/fetch-giscus-comments.mjs`）与评论审核的区域判定（`scripts/lib/comment-surface.mjs`）读取，改名要两处一起验证；
 - `config/portal.config.json` / `siteConfig.portal` 已于 2026-11 整体清理（首页那时早已改为小部件布局、不再消费）：不要再建回这个文件/集合，也不要在首页重新渲染门户入口/开源项目/关于本站/技术栈；新增首页内容请改小部件组件；
-- `statusPageUrl` 被误当成「敏感配置」塞进 `.env` 或与 `BETTERSTACK_API_TOKEN` 写在一起：它随前端产物公开下发，放错位置会同时泄露 Token 并让状态入口失效；反之把 Token 写进 `config/site.config.json` 或 `VITE_*` 变量等于公开泄露。
 
 ## 破例条款
 

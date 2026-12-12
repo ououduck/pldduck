@@ -20,12 +20,6 @@ vi.mock('@/services/vercount', () => ({
   fillVercountSpans: vi.fn(),
   VERCUNT_PENDING_TEXT: '加载中',
 }));
-// 服务状态轮询收敛在全局 store：只订阅、不请求。状态文案断言由 SiteStatusBadge.test.tsx 覆盖。
-vi.mock('@/services/siteStatusStore', () => ({
-  subscribeSiteStatus: vi.fn(() => () => {}),
-  subscribeWorkersLimit: vi.fn(() => () => {}),
-}));
-
 const mockedFillVercountSpans = vi.mocked(fillVercountSpans);
 
 const LocationProbe = () => {
@@ -198,14 +192,14 @@ describe('Home', () => {
     );
   });
 
-  it('服务状态卡：首帧中性、始终可点击跳转状态页', () => {
+  it('服务状态卡也使用官方徽章，不展示自建状态或轮询说明', () => {
     renderHome();
-
-    const statusLink = screen.getByRole('link', { name: /服务状态/ });
-    expect(statusLink).toHaveAttribute('target', '_blank');
-    expect(statusLink).toHaveAttribute('rel', 'noopener noreferrer');
-    expect(statusLink).toHaveAttribute('data-status', 'unavailable');
-    expect(statusLink).toHaveTextContent('服务状态');
+    const widget = screen.getByRole('region', { name: '服务状态' });
+    expect(within(widget).getByTitle('PLDDUCK 服务状态')).toHaveAttribute(
+      'src',
+      'https://status.pldduck.com/badge?theme=dark',
+    );
+    expect(within(widget).queryByText(/每 60 秒/)).not.toBeInTheDocument();
   });
 
   it('联系方式卡：GitHub / 邮箱前缀 / RSS / 更新订阅 / 项目仓库', () => {

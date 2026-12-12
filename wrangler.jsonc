@@ -6,25 +6,16 @@
   // fetch/Response/Cache API，不依赖 2026-08-18 之后的运行时行为；升级 wrangler 时
   // 再同步上调本日期。
   "compatibility_date": "2026-08-18",
-  // Worker 入口：只处理 /api/status（同源服务状态代理），静态资源仍由 Static Assets 直接服务。
-  // 本文件只放非敏感配置；BETTERSTACK_API_TOKEN 必须用 Cloudflare Secret 设置：
-  //   npx wrangler secret put BETTERSTACK_API_TOKEN
+  // Worker 入口：不处理业务 API；静态资源由 Static Assets 直接服务。
   "main": "./worker/index.mjs",
   "assets": {
     "directory": "./dist",
     "not_found_handling": "404-page",
-    // 只有 /api/* 请求会先进入 Worker；HTML/静态资源不经过 Worker（避免浪费请求与破坏缓存）。
+    // 仅 /api/* 请求进入 Worker；HTML/静态资源不经过 Worker（避免浪费请求与破坏缓存）。
     "run_worker_first": ["/api/*"],
   },
-  "vars": {
-    // Better Stack Status Page 页面 ID（非敏感）。留空时 /api/status 返回
-    // { success: false, status: "unavailable" }，不会伪造状态。
-    // 本地 wrangler dev 如需覆盖，请在 .dev.vars（已 gitignore）中配置。
-    "BETTERSTACK_STATUS_PAGE_ID": "270705",
-  },
   // Workers Observability / Workers Logs：部署后可在 Cloudflare Dashboard
-  // Workers & Pages → pldduck → Logs 查看 /api/status 的 console.warn。
-  // 日志只含通用错误信息（HTTP 状态码 / 错误名），不含 Token、Authorization 或上游响应体。
+  // Workers & Pages → pldduck → Logs 查看 Worker 调用日志。
   "observability": {
     "enabled": true,
     "head_sampling_rate": 1,

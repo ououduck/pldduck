@@ -10,7 +10,6 @@ import { assetUrl } from '@/utils/siteUrl';
 import { siteConfig } from '@config/site.config';
 import { preloadPage } from '@/utils/preload';
 import { isNavItemActive, navGroups } from './siteNav';
-import { OfficialStatusBadge } from './OfficialStatusBadge';
 
 /**
  * 激活行：墨色实底（浅色深底浅字、深色浅底深字，由语义 Token 自动反转）。
@@ -202,9 +201,8 @@ const SidebarFooter = () => (
 export interface SiteSidebarBodyProps extends SiteNavListProps {
   onClose?: () => void;
   /**
-   * 撑满容器高度：导航清单在中间独立滚动，服务状态入口与站点页脚固定在底部 ——
-   * 导航清单再长也不会把状态入口/版权推到视口外（900px 高的笔电 / 手机抽屉上，
-   * 状态入口都应无需滚动整个侧栏就能看到）。桌面侧栏与移动抽屉都开启。
+   * 撑满容器高度：导航清单在中间独立滚动，站点页脚固定在底部。
+   * 桌面侧栏与移动抽屉都开启。
    */
   fillHeight?: boolean;
 }
@@ -232,14 +230,8 @@ export const SiteSidebarBody: React.FC<SiteSidebarBodyProps> = ({ onClose, fillH
       <SiteNavList {...navProps} />
     </div>
 
-    {/* 底部固定块：服务状态入口在前、版权在后（分隔线属于页脚自身，收起态随页脚一起淡出）。
-        块内各段间距总和与「版权在上、状态在下」时一致，fillHeight 下导航清单可用高度不变。 */}
+    {/* 底部固定版权区；导航清单可独立滚动。 */}
     <div className="shrink-0">
-      {/* 服务状态入口：始终渲染（API 失败也保留中性兜底），位于版权之上 */}
-      <div className="mt-3">
-        <OfficialStatusBadge />
-      </div>
-
       <SidebarFooter />
     </div>
   </div>

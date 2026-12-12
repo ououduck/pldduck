@@ -128,15 +128,11 @@ describe('Layout', () => {
     expect(nav.queryByRole('link', { name: /^更新订阅/ })).not.toBeInTheDocument();
   });
 
-  it('侧栏直接嵌入 Better Stack 官方深色徽章', () => {
+  it('侧栏不再渲染状态徽章，版权仍固定在侧栏底部', () => {
     renderLayout();
-    const badge = within(sidebar()).getByTitle('PLDDUCK 服务状态');
-    expect(badge.tagName).toBe('IFRAME');
-    expect(badge).toHaveAttribute('src', 'https://status.pldduck.com/badge?theme=dark');
-    expect(badge).toHaveAttribute('width', '250');
-    expect(badge).toHaveAttribute('height', '30');
-    expect(badge.style.colorScheme).toBe('normal');
-    expect(within(sidebar()).queryByText('服务状态')).not.toBeInTheDocument();
+    const rail = sidebar();
+    expect(within(rail).queryByTitle('PLDDUCK 服务状态')).not.toBeInTheDocument();
+    expect(within(rail).getByText(/©/)).toBeInTheDocument();
   });
 
   it('移动端抽屉同样含「开往」入口', async () => {
@@ -145,9 +141,6 @@ describe('Layout', () => {
     await user.click(screen.getByRole('button', { name: '打开导航菜单' }));
     await screen.findByRole('dialog', { name: '移动端导航菜单' });
     await waitForNavOpen();
-    expect(
-      within(screen.getByRole('dialog', { name: '移动端导航菜单' })).getByTitle('PLDDUCK 服务状态'),
-    ).toHaveAttribute('src', 'https://status.pldduck.com/badge?theme=dark');
     // 面板打开后共两处：桌面侧栏常驻一处 + 抽屉一处（jsdom 不应用 CSS 显隐）。
     const links = screen.getAllByRole('link', { name: /开往/ });
     expect(links).toHaveLength(2);
@@ -290,13 +283,11 @@ describe('Layout', () => {
     expect(resolveNavLabel('/')).toBe('首页');
   });
 
-  it('侧栏底部顺序：服务状态入口在版权信息之上（版权在最底）', () => {
+  it('侧栏版权在底部，服务状态徽章只在首页展示', () => {
     renderLayout();
     const rail = sidebar();
-    const statusBadge = within(rail).getByTitle('PLDDUCK 服务状态');
-    // 侧栏版权行（「©… · 作者」）仍在，且排在服务状态入口之后。
-    const copyright = within(rail).getByText(/©/);
-    expect(statusBadge.compareDocumentPosition(copyright) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(within(rail).queryByTitle('PLDDUCK 服务状态')).not.toBeInTheDocument();
+    expect(within(rail).getByText(/©/)).toBeInTheDocument();
   });
 
   it('桌面侧栏不再有折叠按钮：静置图标条 + hover/聚焦展开全由 CSS 驱动', () => {

@@ -192,14 +192,30 @@ describe('Home', () => {
     );
   });
 
-  it('服务状态卡也使用官方徽章，不展示自建状态或轮询说明', () => {
+  it('服务状态卡显示整体 iframe 与四个独立项目状态徽章', () => {
     renderHome();
     const widget = screen.getByRole('region', { name: '服务状态' });
+    expect(within(widget).getByRole('heading', { level: 3, name: 'PLDDUCK 整体状态：' })).toBeInTheDocument();
     expect(within(widget).getByTitle('PLDDUCK 服务状态')).toHaveAttribute(
       'src',
       'https://status.pldduck.com/badge?theme=dark',
     );
-    expect(within(widget).queryByText(/每 60 秒/)).not.toBeInTheDocument();
+
+    const projects = [
+      ['PLDDUCK', '33g4l'],
+      ['PLDDUCK RandomPIC', '33g50'],
+      ['PLDDUCK DownLoad', '33g4z'],
+      ['PLDDUCK IMG', '33g4w'],
+    ];
+    for (const [name, id] of projects) {
+      const project = within(widget).getByRole('group', { name });
+      const badgeLink = within(project).getByRole('link', { name: 'Better Stack Badge' });
+      expect(badgeLink).toHaveAttribute('href', 'https://incidents.betterstack.com/?utm_source=status_badge');
+      expect(within(project).getByRole('img', { name: 'Better Stack Badge' })).toHaveAttribute(
+        'src',
+        `https://incidents.betterstack.com/status-badges/v1/monitor/${id}.svg`,
+      );
+    }
   });
 
   it('联系方式卡：GitHub / 邮箱前缀 / RSS / 更新订阅 / 项目仓库', () => {

@@ -36,7 +36,7 @@
 
 11. **全站无页面底部 Footer，版权只在侧栏**：`Layout` 不再渲染 `Footer` 组件，页面中不得出现 `contentinfo`（`Layout.test` 有断言）；版权只保留在侧栏底部的 `SidebarFooter`（桌面侧栏与移动抽屉共用），文案固定为 `footerText · author.name`。不显示备案号（2026-10 用户决定「不用显示备案号了」）：`siteConfig.beian` 类型、`SiteBeian` 接口、`.pages.yml` 的「备案信息」字段组与两处渲染代码已整体删除，**不要恢复成条件渲染或再加回配置键** —— 此前它先是必填导致 CMS 删块后全站渲染崩掉，再是可选变成一处没人看的死配置。备案号本身记在这里：湘ICP备2025101669号。
 
-12. **侧栏状态展示**：侧栏状态区域使用 Better Stack 官方 embeddable badge iframe（深色主题），由徽章自身提供动态整体状态文字；跨域 iframe 文案不可由本站改写。不得恢复自建 Worker 检测、客户端轮询或状态 URL 配置。侧栏其余布局与版权顺序规则继续适用：内容体使用 `fillHeight`，只有中间导航清单滚动，版权固定在底部。详细约束见 [服务状态](site-status.md)。
+12. **侧栏不再展示服务状态**：状态徽章只在首页状态卡展示；侧栏内容体的底部仅保留版权，版权固定在底部，只有中间导航清单滚动。移动抽屉同样不展示状态徽章。
 
 13. **顶栏视觉轻量化**：保留 `.site-navbar` 类名与高度量级（`min-h-14 sm:min-h-16`）—— `--article-heading-offset` 由 Layout 实测该元素高度得出，文章目录/胶囊导航/工具栏都依赖这个偏移；**不得**删类名或改高度而不复核这些消费方。页名是轻量文字（13px `font-medium`、`text-content-muted`），**不得**加 `uppercase` / 大字距 / 大字重（中文加字距只会显碎）。搜索是 ghost 按钮（`topbar-ghost-button`，44×44 点击区、透明底、hover `surface-muted`），外观由 `src/index.css` 的 `.site-navbar` 规则统一；**没有主题切换按钮**（全站深色唯一），背景 `bg-surface`、边框 `border-line`、文字走 Token，**不得**在组件里再写一套 `dark:` 边框/底色。
 

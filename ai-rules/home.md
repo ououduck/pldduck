@@ -140,7 +140,7 @@
     「访问统计」。卡片内**不再有** `page_pv`（本页阅读量只在文章页）、构建期文章数与累计字数。
     **不得**显示或推算「今日」数据（接口没有该维度）；上报失败时服务层把「加载中」换成「—」，
     不得伪装成 0 或删除卡片。
-13. **服务状态卡**：使用 Better Stack 官方深色主题 embeddable badge iframe（见 [服务状态](site-status.md)），由官方徽章显示整体实时状态及其文字。本站不得另外轮询、请求 Worker/API 或尝试读取跨域 iframe 文案。
+13. **服务状态卡**：状态信息只在首页展示。卡片首行是「PLDDUCK 整体状态：」与官方深色主题 iframe；其下是 `PLDDUCK`、`PLDDUCK RandomPIC`、`PLDDUCK DownLoad`、`PLDDUCK IMG` 四个独立 Better Stack badge 卡片，项目名与 monitor ID 见 [服务状态](site-status.md)。独立卡片统一走深色 surface，不使用白色背景；不得在侧栏重复显示状态组件。
 
 ## 常见陷阱
 

@@ -4,18 +4,20 @@
 
 服务状态由 Better Stack 托管，站点通过官方 embeddable badge iframe 显示实时整体状态。浏览器不再自行请求 Worker/API、不做轮询，也不维护状态页 URL 配置。
 
-- 官方徽章地址：`https://status.pldduck.com/badge?theme=dark`
-- iframe 尺寸：250 × 30，`frameborder="0"`、`scrolling="no"`，并按官方指引设置 `color-scheme: normal`。
-- 徽章自身展示整体状态与对应文字；文字内容由官方页面决定（例如 `All services are online`），本站无法改写跨域 iframe 内文案。
+- 首页状态卡第一行展示 `PLDDUCK 整体状态：` 与 Better Stack 官方深色主题整体 iframe；其下展示四个项目的独立 SVG 状态 badge：`PLDDUCK`（`33g4l`）、`PLDDUCK RandomPIC`（`33g50`）、`PLDDUCK DownLoad`（`33g4z`）、`PLDDUCK IMG`（`33g4w`）。
+- 独立 badge 通过官方 SVG 链接呈现，点击统一跳转 `https://incidents.betterstack.com/?utm_source=status_badge`；包裹在深色语义卡片内，不用白底。
+- 侧栏不展示状态入口，只保留侧栏版权；状态信息仅在首页卡片中出现。
 - 无需自建状态探测、Worker 代理、客户端轮询、状态缓存或 Workers 限额提示。
 
 ## 规则
 
-1. 状态展示使用 Better Stack 官方 iframe 徽章，保留官方实时状态文字，不要再实现浏览器侧探测或自建轮询。
-2. 不要在站点配置、Pages CMS 或构建环境变量中新增状态页 URL 字段；官方徽章地址由嵌入代码直接指定。
-3. 不得尝试从跨域 iframe 读取或改写内部 DOM/文案。若官方徽章暂时无法显示，保留 iframe 及其外围页面结构，不得伪造一个实时状态作为替代。
-4. 官方 iframe 的尺寸、主题与安全策略变更需核对 Better Stack 官方嵌入文档。深色主题使用 `theme=dark`，必要时保留 `color-scheme: normal`。
-5. Worker/API 状态代理、状态轮询服务、旧状态入口与 Workers 限额 toast 均已退役；不得恢复已删除实现或对应测试。
+1. 首页第一行是整体官方 iframe，随后是四个项目独立状态 badge，项目名称及监控 ID 必须保持与 `StatusWidget.tsx` 一致。
+2. 状态显示只使用 Better Stack 提供的徽章，不实现浏览器侧探测或自建轮询。
+3. 独立徽章卡片走站点深色 surface 语义，不用白色背景；徽章本身由 Better Stack SVG 提供。
+4. 侧栏不得恢复状态入口；状态信息只在首页状态卡展示。
+5. 不要在站点配置、Pages CMS 或构建环境变量中新增状态页 URL 字段；官方徽章地址由嵌入代码直接指定。
+6. 不得尝试从跨域 iframe 读取或改写内部 DOM/文案。
+7. Worker/API 状态代理、状态轮询服务、旧状态入口与 Workers 限额 toast 均已退役；不得恢复已删除实现或对应测试。
 
 官方文档：[Embeddable status badge](https://betterstack.com/docs/uptime/working-with-status-pages/embeddable-status-badge.md)。
 
